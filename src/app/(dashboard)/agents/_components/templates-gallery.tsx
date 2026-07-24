@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { format } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { AGENT_TEMPLATES, type TemplateAccent } from "@/modules/hosted-agents/templates";
+import { AGENT_TEMPLATES, templateBySlug, type TemplateAccent } from "@/modules/hosted-agents/templates";
 
 const ACCENT: Record<TemplateAccent, string> = {
   violet: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
@@ -28,7 +28,7 @@ export function TemplatesGallery() {
   const [open, setOpen] = useState(false);
 
   async function deploy(slug: string) {
-    const template = AGENT_TEMPLATES.find((t) => t.slug === slug);
+    const template = templateBySlug(slug);
     if (!template) return;
     setDeploying(slug);
     setError(null);

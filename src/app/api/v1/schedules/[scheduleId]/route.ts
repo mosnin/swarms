@@ -4,6 +4,7 @@ import { ok, route } from "@/lib/api";
 import { formatResponse } from "@/lib/format-response";
 import { authenticateRequest } from "@/modules/identity/service";
 import { deleteSchedule, getSchedule } from "@/modules/schedules/schedule-service";
+import { enforceRateLimit } from "@/server/ratelimit/enforce";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export async function DELETE(
 ): Promise<Response> {
   return route(async () => {
     const ctx = await authenticateRequest(request);
+    await enforceRateLimit(ctx, "mutation");
     const { scheduleId } = await params;
     await deleteSchedule(ctx, scheduleId);
     return ok({ deleted: true });

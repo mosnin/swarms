@@ -1,4 +1,12 @@
 /**
+ * ⚠️ STATUS: implemented and tested, but **not yet wired into any code path**.
+ * Nothing mints or verifies these tokens today — hosted-agent wakes still run
+ * as the stored `apiKeyId` principal (see agent-service `contextForInstance`).
+ * Treat this as an available primitive, NOT as an active security control:
+ * do not assume sandbox traffic is epoch-scoped or revocable until a caller
+ * actually mints tokens here and `claims.epoch` is checked against a stored
+ * per-agent counter.
+ *
  * Epoch tokens: short-TTL, HMAC-signed bearer tokens for a hosted agent's own
  * wake requests, so a long-lived API key never has to ride along inside the
  * sandbox. A token carries the agent it speaks for, the org it belongs to, an

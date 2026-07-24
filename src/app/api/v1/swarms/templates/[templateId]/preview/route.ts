@@ -6,6 +6,12 @@
  * used when spawning with this template. No resources are consumed.
  *
  * Body: { objective: string }
+ *
+ * Deliberately unauthenticated and un-rate-limited: this is a pure function
+ * over the static in-process template catalog. It touches no database, spends
+ * nothing, and returns no tenant data, so there is no principal to key a limit
+ * on. Work is bounded by the 2,000-character objective cap. If this ever reads
+ * per-org data or reserves resources, it must gain auth + a rate limit.
  */
 
 import type { NextRequest } from "next/server";

@@ -5,6 +5,7 @@ import { ok, readJsonBody, route } from "@/lib/api";
 import { Errors } from "@/lib/errors";
 import { authenticateRequest } from "@/modules/identity/service";
 import { grantCredit } from "@/modules/billing/credit-service";
+import { enforceRateLimit } from "@/server/ratelimit/enforce";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ const body = z.object({
 export async function POST(request: NextRequest): Promise<Response> {
   return route(async () => {
     const ctx = await authenticateRequest(request);
+    await enforceRateLimit(ctx, "sensitive");
     const json = await readJsonBody(request);
     const parsed = body.safeParse(json);
     if (!parsed.success) {
