@@ -17,6 +17,18 @@ export const RATE_RULES = {
   executePaid: { limit: 30, windowMs: 60_000 },
   swarmRun: { limit: 10, windowMs: 60_000 },
   connectorCall: { limit: 120, windowMs: 60_000 },
+  /**
+   * State-changing calls that are not themselves paid execution: cancels,
+   * pause/resume, endpoint registration, approval decisions. Bounded so a
+   * runaway client cannot hammer the control plane.
+   */
+  mutation: { limit: 60, windowMs: 60_000 },
+  /**
+   * Credential- and money-granting surfaces: minting API keys, granting
+   * credit, changing auto-reload. Deliberately tight — legitimate use is a
+   * handful of calls, and abuse here is the most costly.
+   */
+  sensitive: { limit: 10, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** Stable rate-limit key for the principal in a given surface. */

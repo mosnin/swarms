@@ -14,6 +14,7 @@ import { ok, route } from "@/lib/api";
 import { Errors } from "@/lib/errors";
 import { authenticateRequest, createApiKey, listApiKeys } from "@/modules/identity/service";
 import type { Permission } from "@/modules/identity/roles";
+import { enforceRateLimit } from "@/server/ratelimit/enforce";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 export async function POST(request: NextRequest): Promise<Response> {
   return route(async () => {
     const ctx = await authenticateRequest(request);
+    await enforceRateLimit(ctx, "sensitive");
     const json = await request.json().catch(() => null);
     const parsed = createBody.safeParse(json);
     if (!parsed.success) {

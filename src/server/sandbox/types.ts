@@ -1,13 +1,19 @@
 /**
  * Sandbox provider abstraction. A sandbox is the isolated environment in which
- * an untrusted skill's own code would run. Swarms defines the interface
- * and ships only a **development stub** today — there is no production-safe
- * sandbox in this repo, and no path executes arbitrary third-party code.
+ * an untrusted skill's own code would run.
  *
- * Every production sandbox MUST satisfy the requirements in
- * docs/SANDBOX_RUNTIME.md (network policy per job, filesystem isolation, CPU /
- * memory / time limits, no host-secret access, connector access only through a
- * broker, output size limits, artifact scanning, and a full audit trail).
+ * Two providers ship here: a container-backed {@link DockerSandboxProvider}
+ * (`SANDBOX_PROVIDER=docker|podman`) and a development stub that never executes
+ * anything. Selection **fails closed** — in production, a request for a sandbox
+ * without a container engine configured throws rather than silently degrading
+ * to the stub. See `sandboxProvider.ts`.
+ *
+ * The container provider is the interface boundary, not a completed security
+ * review: before running genuinely untrusted third-party code, an operator MUST
+ * verify it against docs/SANDBOX_RUNTIME.md (per-job network policy, filesystem
+ * isolation, CPU / memory / time limits, no host-secret access, connector access
+ * only through a broker, output size limits, artifact scanning, full audit
+ * trail).
  */
 
 export interface SandboxLimits {

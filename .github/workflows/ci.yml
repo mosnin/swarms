@@ -48,3 +48,56 @@ jobs:
 
       - name: Build SDK (standalone)
         run: cd packages/swarms-sdk && npx tsc -p tsconfig.json
+
+  # End-to-end smoke over the rendered app. Split from `verify` so the browser
+  # download does not slow the fast feedback loop, and so an e2e flake is
+  # attributable at a glance. The suite covers statically rendered marketing and
+  # docs routes, which need no database — the placeholder DATABASE_URL only has
+  # to satisfy boot-time env validation and is never dialed.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # `npm run start` boots in production mode, where env validation fails
+      # closed and demands the full secret set. These are throwaway CI values —
+      # they only satisfy validation. No real dependency is reachable, so the
+      # readiness probe reports 503 (which its spec allows) while the static
+      # marketing and docs routes under test render normally.
+      - name: Run e2e
+        run: npm run test:e2e
+        env:
+          DATABASE_URL: "postgres://ci:ci@127.0.0.1:5432/ci"
+          API_KEY_PEPPER: "ci-pepper-0123456789abcdef"
+          CONNECTOR_ENCRYPTION_KEY: "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="
+          WEBHOOK_SIGNING_SECRET: "ci-webhook-signing-secret-0123456789"
+          INTERNAL_WORKER_SECRET: "ci-internal-worker-secret-0123456789abcdef"
+          EPOCH_TOKEN_SECRET: "ci-epoch-token-secret-0123456789abcdef"
+          SESSION_SECRET: "ci-session-secret-0123456789abcdef0123"
+          RATE_LIMIT_BACKEND: "postgres"
+          AGENT_RUNTIME: "modal"
+          # Production requires the sandboxed Modal runtime, which in turn
+          # requires these. Unreachable placeholders — the smoke suite never
+          # executes an agent.
+          MODAL_RUN_URL: "https://modal.invalid/run"
+          MODAL_TOKEN: "ci-modal-token-placeholder"
+          SANDBOX_PROVIDER: "docker"
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

@@ -17,6 +17,7 @@ import {
   createWebhookEndpoint,
   listWebhookEndpoints,
 } from "@/modules/webhooks/endpoint-service";
+import { enforceRateLimit } from "@/server/ratelimit/enforce";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 export async function POST(request: NextRequest): Promise<Response> {
   return route(async () => {
     const ctx = await authenticateRequest(request);
+    await enforceRateLimit(ctx, "mutation");
     const json = await request.json().catch(() => null);
     const parsed = createBody.safeParse(json);
     if (!parsed.success) {
