@@ -4,6 +4,7 @@
  * anything is written — secrets must never reach the log sink.
  */
 
+import { env } from "@/lib/env";
 import { isAppError } from "@/lib/errors";
 import { redactString } from "@/lib/redaction";
 
@@ -103,7 +104,10 @@ function defaultSink(level: LogLevel, line: string): void {
 }
 
 function resolveLevel(explicit?: LogLevel): LogLevel {
-  const candidate = explicit ?? process.env.LOG_LEVEL;
+  // env.LOG_LEVEL is Zod-validated at boot (an unknown level fails fast). The
+  // fallback below only matters when validation is skipped for build tooling
+  // and tests (SKIP_ENV_VALIDATION), where the raw value may be anything.
+  const candidate: string | undefined = explicit ?? env.LOG_LEVEL;
   return (LOG_LEVELS as readonly string[]).includes(candidate ?? "")
     ? (candidate as LogLevel)
     : "info";
