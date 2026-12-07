@@ -1,5 +1,5 @@
 /**
- * Mock runner. Returns deterministic demo output derived from the input so the
+ * LOCAL DEV ADAPTER: mock runner. Returns deterministic demo output derived from the input so the
  * full execution loop (queue → worker → result → ledger → receipt) can be
  * exercised end-to-end without any external dependency. Always charges the
  * capability's declared price on success.

@@ -46,6 +46,9 @@ primitives under `src/lib/*`, the worker under `src/worker/` (not Next.js).
 - `npm run dev` — local dev server.
 - `npm run build` — production build (must pass).
 - `npm run lint` — ESLint (must pass).
+- `npm run lint:arch` - the mechanical rules above, checked (`lint/architecture.mjs`);
+  runs at the end of `npm run lint`. Older violations sit in
+  `lint/architecture-baseline.json`, which may only shrink.
 - `npm run test` — Vitest unit tests (must pass).
 - `npm run test:e2e` — Playwright (when present).
 - `npm run format` — Prettier.

@@ -1,0 +1,125 @@
+// Architecture rules for `npm run lint:arch` (scripts/lint-arch.mjs). Each
+// rule encodes one mechanical sentence from CLAUDE.md or docs/ARCHITECTURE.md,
+// quoted in `doc`.
+//
+// Rule shapes: `imports` (forbidden module specifiers), `calls` (forbidden
+// function calls), `pattern` (regex over code with comments blanked),
+// `require` (a file matching `files` must contain the regex), `path` (a file
+// matching `files` must not exist), `check` (custom). `files` / `exclude` are
+// globs from the repo root.
+
+const RUNTIME = ["src/**/*.{ts,tsx}", "apps/**/*.ts"];
+const TESTS = ["**/*.test.ts", "**/*.test.tsx"];
+const APPEND_ONLY = ["usageLedgerEntries", "x402PaymentReceipts", "auditEvents", "adminAuditLog"];
+
+const config = {
+  rules: [
+    {
+      id: "no-prisma",
+      doc: 'CLAUDE.md, Engineering rules: "Drizzle ORM for schema + migrations (no Prisma in this repo)."',
+      files: [...RUNTIME, "scripts/**/*.{ts,mjs,js}", "**/schema.prisma", "package.json"],
+      exclude: ["scripts/lint-arch.mjs"],
+      imports: [/^(@prisma\/.*|prisma(\/.*)?)$/],
+      check: (file, { source }) => {
+        if (file.endsWith("schema.prisma"))
+          return [{ line: 1, message: "no Prisma schema; Drizzle owns the schema" }];
+        if (file !== "package.json") return [];
+        const pkg = JSON.parse(source(file));
+        return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
+          .filter((d) => d === "prisma" || d.startsWith("@prisma/"))
+          .map((d) => ({ line: 1, message: `dependency ${d}: Drizzle is the ORM` }));
+      },
+      message: "Drizzle is the ORM",
+    },
+    {
+      id: "code-execution-only-in-sandbox",
+      doc: 'CLAUDE.md, Engineering rules: "Never execute arbitrary untrusted code inside a Next.js request handler. Use the `SandboxRuntime` port - including in local dev." docs/ARCHITECTURE.md section 10: "The `SandboxRuntime` port is always used; \'run code inline\' is never a valid adapter, not even in dev."',
+      files: RUNTIME,
+      exclude: ["src/server/sandbox/**", ...TESTS],
+      imports: [/^(node:)?(child_process|vm|worker_threads)$/, /^(isolated-vm|vm2|execa)$/],
+      message:
+        "processes and code evaluation belong to the SandboxRuntime adapters in src/server/sandbox",
+    },
+    {
+      id: "no-inline-eval",
+      doc: 'docs/ARCHITECTURE.md section 10: "\'run code inline\' is never a valid adapter, not even in dev." Section 1.2: "Request handlers authorize, validate, persist, and enqueue. They never run untrusted code."',
+      files: RUNTIME,
+      exclude: TESTS,
+      calls: ["eval", "Function"],
+      check: (file, { code, lineOf }) =>
+        [...code(file).matchAll(/\bnew\s+Function\s*\(/g)].map((m) => ({
+          line: lineOf(code(file), m.index),
+          message: "no new Function(); run code in the sandbox",
+        })),
+      message: "no inline code evaluation; run code in the sandbox",
+    },
+    {
+      id: "money-columns-are-integer-minor-units",
+      doc: 'CLAUDE.md, Data & money rules: "Money is integer **minor units** + currency code. **Floating point is banned** for monetary math." docs/ARCHITECTURE.md section 3: "Money stored as integer minor units + ISO currency code (never floats)."',
+      files: ["src/lib/db/schema/**/*.ts"],
+      exclude: ["src/lib/db/schema/_shared.ts"],
+      check: (file, { code, lineOf }) => {
+        const text = code(file);
+        const hits = [];
+        for (const m of text.matchAll(/^\s*(\w*Minor\w*)\s*:(?!\s*amountMinorColumn\()/gm))
+          hits.push({
+            line: lineOf(text, m.index),
+            message: `${m[1]} must be amountMinorColumn() (bigint minor units)`,
+          });
+        for (const m of text.matchAll(/\b(real|doublePrecision)\s*\(/g))
+          hits.push({
+            line: lineOf(text, m.index),
+            message: `${m[1]}() is a float column; money is amountMinorColumn()`,
+          });
+        return hits;
+      },
+    },
+    {
+      id: "money-no-float-parsing",
+      doc: 'CLAUDE.md, Data & money rules: "Floating point is banned for monetary math."',
+      files: [
+        "src/lib/money*.ts",
+        "src/server/billing/**/*.ts",
+        "src/server/payments/**/*.ts",
+        "src/modules/billing/**/*.ts",
+      ],
+      exclude: TESTS,
+      member: true,
+      calls: ["parseFloat", "Number.parseFloat"],
+      message: "parse money with src/lib/money (integer minor units)",
+    },
+    {
+      id: "ledgers-are-append-only",
+      doc: 'CLAUDE.md, Data & money rules: "Ledger, receipts, audit, and event tables are **append-only**." docs/ARCHITECTURE.md section 3: "Ledger / audit / receipt tables are **append-only** (no UPDATE/DELETE)."',
+      files: [...RUNTIME, "scripts/**/*.ts"],
+      exclude: TESTS,
+      pattern: new RegExp(`\\.(update|delete)\\(\\s*(?:\\w+\\.)?(${APPEND_ONLY.join("|")})\\b`),
+      message: "append a compensating row instead of updating or deleting",
+    },
+    {
+      id: "local-adapters-are-labelled",
+      doc: 'CLAUDE.md: "No toy placeholder architecture unless explicitly marked `// LOCAL DEV ADAPTER`." docs/ARCHITECTURE.md section 10: "Local adapters are explicitly labeled `// LOCAL DEV ADAPTER`".',
+      files: ["src/server/**/{local,mock}*.ts", "src/**/adapters/local/**/*.ts"],
+      exclude: TESTS,
+      require: /LOCAL DEV ADAPTER/,
+      message: "label the local or mock adapter with // LOCAL DEV ADAPTER",
+    },
+    {
+      id: "worker-is-not-nextjs",
+      doc: 'docs/ARCHITECTURE.md section 2: "worker/  # standalone worker process (NOT Next.js)". CLAUDE.md, Layout: "the worker under `src/worker/` (not Next.js)."',
+      files: ["apps/worker/**/*.ts", "src/worker/**/*.ts"],
+      imports: [/^next(\/.*)?$/],
+      message: "the worker is a plain Node process; keep Next.js out of it",
+    },
+    {
+      id: "config-through-env-module",
+      doc: 'CLAUDE.md, Engineering rules: "No hardcoded secrets. Config is Zod-validated at boot and fails fast." docs/ARCHITECTURE.md section 10: "Config is loaded and Zod-validated at startup; missing required secrets fail fast."',
+      files: RUNTIME,
+      exclude: ["src/lib/env.ts", ...TESTS],
+      pattern: /process\.env(?!\.NODE_ENV\b)\b/,
+      message: "read configuration from the validated env in src/lib/env.ts",
+    },
+  ],
+};
+
+export default config;
