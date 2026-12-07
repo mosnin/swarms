@@ -101,7 +101,6 @@ export const x402PaymentReceipts = pgTable(
     organizationId: text("organization_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
-    jobId: text("job_id").references(() => jobs.id, { onDelete: "set null" }),
     paymentAttemptId: text("payment_attempt_id")
       .notNull()
       .references(() => x402PaymentAttempts.id, { onDelete: "restrict" }),
@@ -115,11 +114,37 @@ export const x402PaymentReceipts = pgTable(
     ...timestamps,
   },
   (table) => [
-    index("x402_receipts_job_idx").on(table.jobId),
     index("x402_receipts_attempt_idx").on(table.paymentAttemptId),
     // A settlement reference may be recorded at most once per org (no double-spend).
     uniqueIndex("x402_receipts_org_txref_uq").on(table.organizationId, table.txRef),
     index("x402_receipts_binding_idx").on(table.organizationId, table.binding),
+  ],
+);
+
+/**
+ * Which job a payment receipt funds. Receipts are append-only, so the link is
+ * its own append-only fact instead of an UPDATE on the receipt: one row per
+ * receipt (the primary key), written once and never changed. Reads derive a
+ * receipt's job by joining this table. A job may not be deleted while a receipt
+ * funds it (`restrict`), since money history must stay reconstructable.
+ */
+export const x402ReceiptJobLinks = pgTable(
+  "x402_receipt_job_links",
+  {
+    receiptId: text("receipt_id")
+      .primaryKey()
+      .references(() => x402PaymentReceipts.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "restrict" }),
+    ...timestamps,
+  },
+  (table) => [
+    index("x402_receipt_job_links_job_idx").on(table.jobId),
+    index("x402_receipt_job_links_org_idx").on(table.organizationId),
   ],
 );
 
@@ -162,5 +187,16 @@ export const x402PaymentReceiptsRelations = relations(x402PaymentReceipts, ({ on
     fields: [x402PaymentReceipts.paymentAttemptId],
     references: [x402PaymentAttempts.id],
   }),
-  job: one(jobs, { fields: [x402PaymentReceipts.jobId], references: [jobs.id] }),
+  jobLink: one(x402ReceiptJobLinks, {
+    fields: [x402PaymentReceipts.id],
+    references: [x402ReceiptJobLinks.receiptId],
+  }),
+}));
+
+export const x402ReceiptJobLinksRelations = relations(x402ReceiptJobLinks, ({ one }) => ({
+  receipt: one(x402PaymentReceipts, {
+    fields: [x402ReceiptJobLinks.receiptId],
+    references: [x402PaymentReceipts.id],
+  }),
+  job: one(jobs, { fields: [x402ReceiptJobLinks.jobId], references: [jobs.id] }),
 }));

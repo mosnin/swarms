@@ -7,6 +7,7 @@ import { and, count, desc, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
+import { selectReceiptsWithJob, type ReceiptWithJob } from "@/modules/billing/payment-repository";
 import { requirePermission, type AuthContext } from "@/modules/identity/access-control";
 import { listConnectors } from "@/server/connectors/connectorRegistry";
 import { committedMinor } from "@/server/budget/budgetMath";
@@ -103,7 +104,7 @@ export interface JobDetail {
   logs: Array<typeof schema.executionLogs.$inferSelect>;
   workerRuns: Array<typeof schema.workerRuns.$inferSelect>;
   ledger: Array<typeof schema.usageLedgerEntries.$inferSelect>;
-  receipt: typeof schema.x402PaymentReceipts.$inferSelect | null;
+  receipt: ReceiptWithJob | null;
 }
 
 export async function getJobDetail(
@@ -119,7 +120,14 @@ export async function getJobDetail(
     db.select().from(schema.executionLogs).where(eq(schema.executionLogs.jobId, jobId)).orderBy(schema.executionLogs.loggedAt),
     db.select().from(schema.workerRuns).where(eq(schema.workerRuns.jobId, jobId)),
     db.select().from(schema.usageLedgerEntries).where(eq(schema.usageLedgerEntries.jobId, jobId)),
-    db.select().from(schema.x402PaymentReceipts).where(eq(schema.x402PaymentReceipts.jobId, jobId)).limit(1),
+    selectReceiptsWithJob(db)
+      .where(
+        and(
+          eq(schema.x402ReceiptJobLinks.jobId, jobId),
+          eq(schema.x402PaymentReceipts.organizationId, ctx.organizationId),
+        ),
+      )
+      .limit(1),
   ]);
 
   return { job, logs, workerRuns, ledger, receipt: receiptRows[0] ?? null };
@@ -143,9 +151,7 @@ export async function listSwarmRuns(ctx: AuthContext, db: Db = getDb()) {
 
 export async function listPayments(ctx: AuthContext, db: Db = getDb()) {
   requirePermission(ctx, "billing.read");
-  return db
-    .select()
-    .from(schema.x402PaymentReceipts)
+  return selectReceiptsWithJob(db)
     .where(eq(schema.x402PaymentReceipts.organizationId, ctx.organizationId))
     .orderBy(desc(schema.x402PaymentReceipts.createdAt))
     .limit(100);

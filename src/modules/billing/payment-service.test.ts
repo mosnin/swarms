@@ -50,9 +50,13 @@ class InMemoryPaymentStore implements PaymentStore {
   async findReceiptByTxRef(organizationId: string, txRef: string) {
     return this.receipts.find((r) => r.organizationId === organizationId && r.txRef === txRef) ?? null;
   }
+  // Mirrors x402_receipt_job_links: receipts are never mutated; the job a
+  // receipt funds is a separate write-once fact keyed by receipt id.
+  readonly links = new Map<string, string>();
   async bindReceiptToJob(receiptId: string, jobId: string) {
-    const r = this.receipts.find((x) => x.id === receiptId);
-    if (r) r.jobId = jobId;
+    const existing = this.links.get(receiptId);
+    if (existing === undefined) this.links.set(receiptId, jobId);
+    else if (existing !== jobId) throw new Error("receipt already funds another job");
   }
 }
 

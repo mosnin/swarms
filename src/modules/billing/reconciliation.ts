@@ -98,11 +98,16 @@ export async function reconcileOrganization(
     db
       .select({
         id: schema.x402PaymentReceipts.id,
-        jobId: schema.x402PaymentReceipts.jobId,
+        // The funded job is derived from the append-only link, never stored on the receipt.
+        jobId: schema.x402ReceiptJobLinks.jobId,
         amountMinor: schema.x402PaymentReceipts.amountMinor,
         currency: schema.x402PaymentReceipts.currency,
       })
       .from(schema.x402PaymentReceipts)
+      .leftJoin(
+        schema.x402ReceiptJobLinks,
+        eq(schema.x402ReceiptJobLinks.receiptId, schema.x402PaymentReceipts.id),
+      )
       .where(eq(schema.x402PaymentReceipts.organizationId, org)),
     db
       .select({

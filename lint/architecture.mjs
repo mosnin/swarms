@@ -10,7 +10,26 @@
 
 const RUNTIME = ["src/**/*.{ts,tsx}", "apps/**/*.ts"];
 const TESTS = ["**/*.test.ts", "**/*.test.tsx"];
-const APPEND_ONLY = ["usageLedgerEntries", "x402PaymentReceipts", "auditEvents", "adminAuditLog"];
+const APPEND_ONLY = [
+  "usageLedgerEntries",
+  "x402PaymentReceipts",
+  "x402ReceiptJobLinks",
+  "auditEvents",
+  "adminAuditLog",
+];
+// The same tables as Postgres names, for raw SQL: camelCase to snake_case.
+const APPEND_ONLY_SQL = APPEND_ONLY.map((t) => t.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase()));
+const APPEND_ONLY_MUTATIONS = [
+  // db.update(schema.table) / db.delete(table)
+  new RegExp(`\\.(update|delete)\\(\\s*(?:\\w+\\.)?(${APPEND_ONLY.join("|")})\\b`, "g"),
+  // an upsert is an update: db.insert(schema.table)...onConflictDoUpdate(...) in one statement
+  new RegExp(
+    `\\.insert\\(\\s*(?:\\w+\\.)?(${APPEND_ONLY.join("|")})\\b[^;]*?\\.onConflictDoUpdate\\(`,
+    "g",
+  ),
+  // raw SQL: UPDATE table / DELETE FROM table
+  new RegExp(`\\b(UPDATE|DELETE\\s+FROM)\\s+"?(${APPEND_ONLY_SQL.join("|")})\\b`, "gi"),
+];
 
 const config = {
   rules: [
@@ -93,7 +112,12 @@ const config = {
       doc: 'CLAUDE.md, Data & money rules: "Ledger, receipts, audit, and event tables are **append-only**." docs/ARCHITECTURE.md section 3: "Ledger / audit / receipt tables are **append-only** (no UPDATE/DELETE)."',
       files: [...RUNTIME, "scripts/**/*.ts"],
       exclude: TESTS,
-      pattern: new RegExp(`\\.(update|delete)\\(\\s*(?:\\w+\\.)?(${APPEND_ONLY.join("|")})\\b`),
+      check: (file, { code, lineOf }) => {
+        const text = code(file);
+        return APPEND_ONLY_MUTATIONS.flatMap((re) =>
+          [...text.matchAll(re)].map((m) => ({ line: lineOf(text, m.index) })),
+        );
+      },
       message: "append a compensating row instead of updating or deleting",
     },
     {

@@ -56,6 +56,7 @@ export interface PaymentAttemptRecord {
 export interface PaymentReceiptRecord {
   id: string;
   organizationId: string;
+  /** The job this receipt funds, derived from its append-only job link (null until linked). */
   jobId: string | null;
   paymentAttemptId: string;
   amountMinor: number;
@@ -71,6 +72,11 @@ export interface PaymentStore {
   insertReceipt(record: PaymentReceiptRecord): Promise<PaymentReceiptRecord>;
   findReceiptByBinding(organizationId: string, binding: string): Promise<PaymentReceiptRecord | null>;
   findReceiptByTxRef(organizationId: string, txRef: string): Promise<PaymentReceiptRecord | null>;
+  /**
+   * Record which job a receipt funds as a new append-only fact (never an update
+   * of the receipt). Re-binding to the same job is a no-op; binding a receipt
+   * that already funds a different job is a conflict.
+   */
   bindReceiptToJob(receiptId: string, jobId: string): Promise<void>;
 }
 

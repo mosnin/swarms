@@ -2,8 +2,5 @@
   "config-through-env-module": {
     "apps/worker/index.ts": 4,
     "src/lib/logger.ts": 1
-  },
-  "ledgers-are-append-only": {
-    "src/modules/billing/payment-repository.ts": 1
   }
 }
