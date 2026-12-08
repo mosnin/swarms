@@ -37,9 +37,11 @@ export function Counter({
       <LiveNumber
         value={shown}
         prefix={prefix}
-        suffix={suffix}
         format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
       />
+      {/* Plain text, not part of the rolling number, so " min" can still wrap
+          in a narrow column the way it did before. */}
+      {suffix}
     </span>
   );
 }
