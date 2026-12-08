@@ -2,11 +2,13 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 
 import "@/app/reveal-06.css";
+import "@/app/progressive-blur.css";
 
 import { AnnouncementBar } from "@/app/(marketing)/_components/announcement-bar";
 import { Footer } from "@/app/(marketing)/_components/footer";
 import { MarketingNav } from "@/app/(marketing)/_components/marketing-nav";
 import { MotionProvider } from "@/app/(marketing)/_components/motion-provider";
+import { ProgressiveBlur } from "@/components/progressive-blur/ProgressiveBlur";
 
 /**
  * The logged-out site is a deliberately distinct visual world from the
@@ -25,6 +27,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <MarketingNav />
         <div className="animate-page-in">{children}</div>
         <Footer />
+        <ProgressiveBlur edges="bottom" />
       </MotionProvider>
     </div>
   );

@@ -254,4 +254,6 @@
 }
 :root {
   --reveal-on-dark: theme("colors.white");
+  /* The edge blur sits above page content and below the sticky nav (z-50). */
+  --progressive-blur-z: 40;
 }
