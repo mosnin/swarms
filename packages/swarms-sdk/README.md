@@ -51,11 +51,42 @@ const swarm = await client.spawnSwarm({
 console.log(swarm.swarmRunId, swarm.status, "cost:", swarm.costMinor);
 ```
 
+### Paying over x402
+
+`spawnAgentPaid` spawns a worker paid for per request. It sends the request,
+hands the server's 402 payment requirements to your signer, then repeats the
+request with the proof and the same idempotency key. You supply the signer;
+the SDK holds no wallet and no keys.
+
+```ts
+import type { PaymentSigner } from "@swarms/sdk";
+
+const signer: PaymentSigner = {
+  // Pay or authorize `requirements` with your wallet, then return the
+  // X-PAYMENT value: base64 JSON { scheme, nonce, binding, txRef }.
+  async sign(requirements) {
+    return myWallet.payX402(requirements);
+  },
+};
+
+const paid = await client.spawnAgentPaid(
+  { task: "Summarize the notes", idempotencyKey: generateIdempotencyKey(), ...budget(120) },
+  { signer },
+);
+console.log(paid.jobId, "funded by", paid.receiptId);
+```
+
+Keep the idempotency key if a call fails: calling again with it returns the
+same job and receipt and never pays twice. After a network error the SDK
+resends the same proof (up to `maxRetries`, default 2) rather than signing a
+new one.
+
 ## Surface
 
 | Method | Endpoint |
 |---|---|
 | `spawnAgent` | `POST /api/v1/spawn` |
+| `spawnAgentPaid` | `POST /api/v1/spawn/paid` (402, pay, retry) |
 | `spawnSwarm` | `POST /api/v1/swarms` |
 | `getSwarmRun` | `GET /api/v1/swarms/:id` |
 | `getJob` / `cancelJob` | `GET/POST /api/v1/jobs/:id[/cancel]` |

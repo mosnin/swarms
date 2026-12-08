@@ -102,6 +102,9 @@ Refunding to the payer on chain is not built; see
 
 ## SDK
 
-`SwarmsClient.executePaidSkill(params, { signer })` handles the 402
-challenge/retry. Implement `PaymentSigner.sign(requirements) -> string`
-(base64 proof). The SDK never holds wallet keys.
+`SwarmsClient.spawnAgentPaid(params, { signer })` handles the 402, the
+payment and the retry with the same idempotency key. Implement
+`PaymentSigner.sign(requirements) -> Promise<string>` (the base64 proof for
+`X-PAYMENT`). The SDK never holds wallet keys. A key that is already paid for
+returns its job and receipt without calling the signer, and a paid request
+that fails in transit is resent with the same proof, never re-signed.

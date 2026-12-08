@@ -122,3 +122,126 @@ describe("helpers", () => {
     expect(() => budget(-1)).toThrow();
   });
 });
+
+describe("SwarmsClient.spawnAgentPaid", () => {
+  const spawned = {
+    jobId: "job_paid",
+    status: "queued",
+    model: "m",
+    maxGpuSeconds: 60,
+    estimatedCostMinor: 120,
+    currency: "USD",
+    resources: { envKeys: [], fileCount: 0, mcpServers: [], hasContext: false },
+    executionUrl: "/api/v1/jobs/job_paid",
+    createdAt: "2026-01-01T00:00:00Z",
+    receiptId: "rcpt_1",
+  };
+  const requirements = {
+    scheme: "x402-mock",
+    network: "base-sepolia",
+    payTo: "0xPAYTO",
+    amountMinor: 120,
+    currency: "USD",
+    nonce: "nonce-1",
+    binding: "abc123",
+    expiresAt: "2026-01-01T00:05:00Z",
+  };
+  const paymentRequired = () =>
+    jsonResponse(
+      { error: { code: "PAYMENT_REQUIRED", message: "Payment required", retryable: false }, accepts: [requirements] },
+      402,
+    );
+  const params = { task: "Summarize the notes", budgetMinor: 120, idempotencyKey: "paid-idem-0001" };
+  const headerOf = (init?: RequestInit) => (init?.headers as Record<string, string>)["x-payment"];
+
+  it("handles the 402, pays through the caller's signer, and retries with the same key", async () => {
+    const calls: Array<{ url: string; body: unknown; payment: string | undefined }> = [];
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)), payment: headerOf(init) });
+      return calls.length === 1 ? paymentRequired() : jsonResponse({ data: spawned }, 201);
+    });
+    const sign = vi.fn(async () => "cHJvb2Y=");
+
+    const res = await client(fetchMock as unknown as typeof fetch).spawnAgentPaid(params, { signer: { sign } });
+
+    expect(res).toMatchObject({ jobId: "job_paid", receiptId: "rcpt_1" });
+    expect(sign).toHaveBeenCalledOnce();
+    expect(sign).toHaveBeenCalledWith(requirements);
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://cloud.test/api/v1/spawn/paid",
+      "https://cloud.test/api/v1/spawn/paid",
+    ]);
+    expect(calls[0]?.payment).toBeUndefined();
+    expect(calls[1]?.payment).toBe("cHJvb2Y=");
+    expect(calls[0]?.body).toEqual(params);
+    expect(calls[1]?.body).toEqual(params);
+  });
+
+  it("does not ask the signer when the key is already paid for", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ data: spawned }, 201));
+    const sign = vi.fn(async () => "unused");
+    const res = await client(fetchMock as unknown as typeof fetch).spawnAgentPaid(params, { signer: { sign } });
+    expect(res.receiptId).toBe("rcpt_1");
+    expect(sign).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("surfaces a refused proof as a SwarmsError and does not sign twice", async () => {
+    let n = 0;
+    const fetchMock = vi.fn(async () =>
+      ++n === 1
+        ? paymentRequired()
+        : jsonResponse({ error: { code: "PAYMENT_REQUIRED", message: "Payment proof rejected" } }, 402),
+    );
+    const sign = vi.fn(async () => "cHJvb2Y=");
+    await expect(
+      client(fetchMock as unknown as typeof fetch).spawnAgentPaid(params, { signer: { sign } }),
+    ).rejects.toMatchObject({ name: "SwarmsError", status: 402, code: "PAYMENT_REQUIRED" });
+    expect(sign).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("surfaces a refusal without payment requirements (e.g. a 409) without signing", async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({ error: { code: "IDEMPOTENCY_CONFLICT", message: "key reused" } }, 409),
+    );
+    const sign = vi.fn(async () => "unused");
+    await expect(
+      client(fetchMock as unknown as typeof fetch).spawnAgentPaid(params, { signer: { sign } }),
+    ).rejects.toMatchObject({ status: 409, code: "IDEMPOTENCY_CONFLICT" });
+    expect(sign).not.toHaveBeenCalled();
+  });
+
+  it("resends the same proof after a network error, never signing again", async () => {
+    vi.useFakeTimers();
+    try {
+      const payments: Array<string | undefined> = [];
+      const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+        payments.push(headerOf(init));
+        if (payments.length === 1) return paymentRequired();
+        if (payments.length === 2) throw new TypeError("socket hang up");
+        return jsonResponse({ data: spawned }, 201);
+      });
+      const sign = vi.fn(async () => "cHJvb2Y=");
+      const pending = client(fetchMock as unknown as typeof fetch).spawnAgentPaid(params, { signer: { sign } });
+      await vi.runAllTimersAsync();
+      await expect(pending).resolves.toMatchObject({ receiptId: "rcpt_1" });
+      expect(sign).toHaveBeenCalledOnce();
+      expect(payments).toEqual([undefined, "cHJvb2Y=", "cHJvb2Y="]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("requires an idempotency key and a signer", async () => {
+    const fetchMock = vi.fn();
+    const c = client(fetchMock as unknown as typeof fetch);
+    await expect(
+      c.spawnAgentPaid({ task: "x", idempotencyKey: "" }, { signer: { sign: async () => "p" } }),
+    ).rejects.toThrow(/idempotencyKey/);
+    await expect(
+      c.spawnAgentPaid(params, undefined as unknown as { signer: { sign: () => Promise<string> } }),
+    ).rejects.toThrow(/signer/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
