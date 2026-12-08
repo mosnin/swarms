@@ -29,8 +29,8 @@ export function SwarmLive({ status }: { status: string }) {
   if (!active) return null;
   return (
     <span className="inline-flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-      <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" aria-hidden />
-      Live — workers running…
+
+      Live: workers running…
     </span>
   );
 }

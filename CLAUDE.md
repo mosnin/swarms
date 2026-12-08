@@ -20,6 +20,10 @@ Capability Cloud*). Read the design docs before changing anything:
 - **Never execute arbitrary untrusted code inside a Next.js request handler.**
   Use the `SandboxRuntime` port — including in local dev.
 - **No hardcoded secrets.** Config is Zod-validated at boot and fails fast.
+- **Icons are Jiggicons** (`jiggicons.icons.json`, built by `scripts/sync-jiggicons.mjs`;
+  the output folder is gitignored because the paid drawings may never be committed here).
+  No other icon library, and no sparkle or lightning icons or emoji.
+- **No dots.** The only acceptable dot shows whether a human is online, plus when they were last online. No status, unread, live, recording, bullet or decorative dots and no ping or pulse animations: use a word, a count, or nothing. `npm run lint:arch` (`no-dots`) enforces it.
 - **No toy placeholder architecture** unless explicitly marked `// LOCAL DEV ADAPTER`.
 
 ## Data & money rules
@@ -46,6 +50,9 @@ primitives under `src/lib/*`, the worker under `src/worker/` (not Next.js).
 - `npm run dev` — local dev server.
 - `npm run build` — production build (must pass).
 - `npm run lint` — ESLint (must pass).
+- `npm run lint:arch` - the mechanical rules above, checked (`lint/architecture.mjs`);
+  runs at the end of `npm run lint`. Older violations sit in
+  `lint/architecture-baseline.json`, which may only shrink.
 - `npm run test` — Vitest unit tests (must pass).
 - `npm run test:e2e` — Playwright (when present).
 - `npm run format` — Prettier.

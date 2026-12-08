@@ -88,7 +88,13 @@ export interface JobLogRecord {
 
 export interface JobStore {
   findByIdempotencyKey(organizationId: string, key: string): Promise<JobRecord | null>;
-  insert(record: JobRecord): Promise<JobRecord>;
+  /**
+   * Insert a new job, or return `null` when a job with the same
+   * (organizationId, idempotencyKey) already exists: the loser of two
+   * concurrent first requests then replays the winner's job instead of failing
+   * on the unique index (which, inside a transaction, would abort it).
+   */
+  insert(record: JobRecord): Promise<JobRecord | null>;
   findById(id: string): Promise<JobRecord | null>;
   update(id: string, patch: Partial<JobRecord>): Promise<JobRecord>;
   /**
@@ -185,6 +191,15 @@ export async function publishJob(job: JobRecord, queue: JobQueue = getJobQueue()
 }
 
 /**
+ * The fingerprint idempotent replay compares: the same key with a different
+ * fingerprint is a conflict. Exported so a caller that must refuse a request
+ * before a side effect (a paid spawn, before it charges) applies the same rule.
+ */
+export function jobInputHash(capability: Pick<ResolvedCapability, "kind" | "task">, input: unknown): string {
+  return requestHash({ kind: capability.kind, task: capability.task ?? null, input });
+}
+
+/**
  * Create (or idempotently return) a job and enqueue it for asynchronous
  * execution. Never runs the job inline.
  */
@@ -199,11 +214,7 @@ export async function createJob(
     throw Errors.validation("A job spawn requires a non-empty task");
   }
 
-  const inputHash = requestHash({
-    kind: cap.kind,
-    task: cap.task ?? null,
-    input: input.input,
-  });
+  const inputHash = jobInputHash(cap, input.input);
 
   // Idempotent replay: same key returns the prior job; different input conflicts.
   const existing = await store.findByIdempotencyKey(input.organizationId, input.idempotencyKey);
@@ -265,6 +276,16 @@ export async function createJob(
   // Persist BEFORE enqueue: the durable row is the source of truth. A gated job
   // is persisted but never enqueued until it is approved.
   const job = await store.insert(record);
+  if (!job) {
+    // A concurrent request with the same key created the job between the read
+    // above and this insert: that job is this request's replay.
+    const winner = await store.findByIdempotencyKey(input.organizationId, input.idempotencyKey);
+    if (!winner) throw Errors.internal("Job insert conflicted but no job holds the idempotency key");
+    if (winner.inputHash !== inputHash) {
+      throw Errors.idempotencyConflict("Idempotency key was already used with a different request");
+    }
+    return { job: winner, replay: true };
+  }
   await store.appendLog({
     id: newId(IdPrefix.executionLog),
     organizationId: job.organizationId,

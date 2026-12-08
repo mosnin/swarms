@@ -31,3 +31,7 @@ yarn-debug.log*
 yarn-error.log*
 .vercel
 *.tsbuildinfo
+
+# Jiggicons: built by scripts/sync-jiggicons.mjs from jiggicons.icons.json. The paid
+# drawings are licensed to the key holder and must never be committed here.
+/src/components/jiggicons/

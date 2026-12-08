@@ -1,8 +1,10 @@
 /**
  * Integration: x402 settlement is wired to the append-only ledger end-to-end.
  * A settled payment persists a receipt AND a matching `payment` ledger credit,
- * so reconciliation reports no drift (previously receipts had no ledger entry
- * and every one would have been flagged as `missing_payment_entry`).
+ * so reconciliation finds no ledger drift (previously receipts had no ledger
+ * entry and every one would have been flagged as `missing_payment_entry`).
+ * Settlement alone funds no job, which reconciliation reports on its own; the
+ * paid spawn path that links a job is covered in paid-spawn.test.ts.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -26,7 +28,7 @@ describe("integration: x402 settlement → ledger", () => {
   });
   afterEach(() => __setTestDb(undefined));
 
-  it("persists a receipt + payment ledger credit and reconciles clean", async () => {
+  it("persists a receipt + payment ledger credit with no ledger drift", async () => {
     const { organizationId, userId } = await seedOrg(db, "org-pay-1");
     const ctx = userContext({ organizationId, userId, membershipId: "m", role: "owner" });
 
@@ -60,10 +62,10 @@ describe("integration: x402 settlement → ledger", () => {
     expect(paymentEntry?.direction).toBe("credit");
     expect(paymentEntry?.amountMinor).toBe(500);
 
-    // Reconciliation finds no drift.
+    // Reconciliation finds no ledger drift; the only finding is that this bare
+    // settlement funds no job yet.
     const report = await reconcileOrganization(ctx, db);
-    expect(report.ok).toBe(true);
     expect(report.receiptsChecked).toBe(1);
-    expect(report.discrepancies).toEqual([]);
+    expect(report.discrepancies).toEqual([{ kind: "receipt_without_job", receiptId: receipt.id }]);
   });
 });

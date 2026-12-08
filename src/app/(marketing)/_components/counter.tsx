@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useInView, useMotionValue, useSpring } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "motion/react";
+
+import { LiveNumber } from "@/components/number-flow/LiveNumber";
 
 /**
- * A number that counts up from 0 to `value` once it scrolls into view, with a
- * spring easing (slight overshoot-free settle) rather than a linear tween —
- * reads as physical, not mechanical. `decimals` / `prefix` / `suffix` let the
+ * A number that rolls up from 0 to `value` once it scrolls into view. The roll
+ * is NumberFlow's (the one number primitive, LiveNumber), so reduced motion
+ * shows the value without the roll. `decimals` / `prefix` / `suffix` let the
  * same primitive render "16", "$0.02", "20%", etc.
  */
 export function Counter({
@@ -24,25 +26,21 @@ export function Counter({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px -10% 0px" });
-  const motionValue = useMotionValue(0);
-  const spring = useSpring(motionValue, { damping: 22, stiffness: 90, mass: 1 });
+  const [shown, setShown] = useState(0);
 
   useEffect(() => {
-    if (inView) motionValue.set(value);
-  }, [inView, value, motionValue]);
-
-  useEffect(() => {
-    return spring.on("change", (latest) => {
-      if (ref.current) {
-        ref.current.textContent = `${prefix}${latest.toFixed(decimals)}${suffix}`;
-      }
-    });
-  }, [spring, prefix, suffix, decimals]);
+    if (inView) setShown(value);
+  }, [inView, value]);
 
   return (
     <span ref={ref} className={className}>
-      {prefix}
-      {(0).toFixed(decimals)}
+      <LiveNumber
+        value={shown}
+        prefix={prefix}
+        format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
+      />
+      {/* Plain text, not part of the rolling number, so " min" can still wrap
+          in a narrow column the way it did before. */}
       {suffix}
     </span>
   );

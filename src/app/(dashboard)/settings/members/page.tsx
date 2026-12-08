@@ -29,7 +29,7 @@ export default async function MembersPage() {
           {members.length === 0 && <EmptyRow colSpan={4}>No members yet.</EmptyRow>}
           {members.map((member) => (
             <TR key={member.membershipId}>
-              <TD>{member.name ?? "—"}</TD>
+              <TD>{member.name ?? "None"}</TD>
               <TD>{member.email}</TD>
               <TD className="font-mono text-xs">{member.role}</TD>
               <TD className="text-xs text-muted-foreground">

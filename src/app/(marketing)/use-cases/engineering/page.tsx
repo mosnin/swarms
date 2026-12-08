@@ -18,9 +18,9 @@ import {
 import { ApprovalVisual, FanOutVisual } from "@/app/(marketing)/_components/visuals";
 
 export const metadata: Metadata = {
-  title: "Engineering — Swarms",
+  title: "Engineering | Swarms",
   description:
-    "A deprecated API with 300 call sites, one worker per module, evaluations scoring every diff — and a human reviewing only the twelve that earned it.",
+    "A deprecated API with 300 call sites, one worker per module, evaluations scoring every diff, and a human reviewing only the twelve that earned it.",
 };
 
 export default function EngineeringUseCasePage() {
@@ -38,12 +38,12 @@ export default function EngineeringUseCasePage() {
               <TitleEm accent="amber">One afternoon.</TitleEm>
             </>
           }
-          lede="The billing-v1 client was deprecated two quarters ago. Three hundred call sites still use it, because no engineer has a spare month. A swarm has sixteen spare hours — all at once."
+          lede="The billing-v1 client was deprecated two quarters ago. Three hundred call sites still use it, because no engineer has a spare month. A swarm has sixteen spare hours, all at once."
         />
       </div>
 
       <BigStatement accentWords={["stall", "sixteen", "dozen"]}>
-        Migrations don&apos;t stall because they are hard. They stall because they are three hundred small chores wearing one big ticket. Split the ticket across sixteen workers and the chore part disappears — what remains is the dozen decisions that actually need an engineer.
+        Migrations don&apos;t stall because they are hard. They stall because they are three hundred small chores wearing one big ticket. Split the ticket across sixteen workers and the chore part disappears. What remains is the dozen decisions that actually need an engineer.
       </BigStatement>
 
       {/* The story: one migration afternoon, told hour by hour. */}
@@ -53,7 +53,7 @@ export default function EngineeringUseCasePage() {
           time="9:30 AM"
           title="The ticket everyone routed around."
           visual={
-            <CodePane label="one request — the whole migration">
+            <CodePane label="one request: the whole migration">
               {`POST /api/v1/swarms
 {
   "objective": "Migrate every caller of billing-v1
@@ -61,7 +61,7 @@ export default function EngineeringUseCasePage() {
   "tasks": [
     "Rewrite call sites in modules/invoices (31 sites)",
     "Rewrite call sites in modules/payouts (24 sites)",
-    "…one worker per module — 16 modules, 300 sites"
+    "…one worker per module, 16 modules, 300 sites"
   ],
   "evaluation": "Per diff: types pass, tests pass,
     no behavior change against the fixture suite",
@@ -88,13 +88,13 @@ export default function EngineeringUseCasePage() {
         >
           <p>
             Each worker gets a sandboxed checkout, its own module, and nothing else. They rewrite
-            call sites, run the module&apos;s tests, and adjust until green —{" "}
+            call sites, run the module&apos;s tests, and adjust until green,{" "}
             <Em>simultaneously, in sixteen isolated sandboxes</Em>, never inside anyone&apos;s dev
             machine.
           </p>
           <p>
             The $10 ceiling is a hard line across the run. A worker stuck in a test loop gets
-            stopped at its share — <Em>a stalled module costs cents, not the afternoon</Em>.
+            stopped at its share, <Em>a stalled module costs cents, not the afternoon</Em>.
           </p>
         </Scene>
 
@@ -110,7 +110,7 @@ export default function EngineeringUseCasePage() {
                   { mod: "modules/invoices", score: "0.97", verdict: "pass", tone: "text-emerald-600" },
                   { mod: "modules/payouts", score: "0.95", verdict: "pass", tone: "text-emerald-600" },
                   { mod: "modules/webhooks", score: "0.93", verdict: "pass", tone: "text-emerald-600" },
-                  { mod: "modules/refunds", score: "0.71", verdict: "flagged — retry semantics changed", tone: "text-amber-600" },
+                  { mod: "modules/refunds", score: "0.71", verdict: "flagged: retry semantics changed", tone: "text-amber-600" },
                 ].map((r) => (
                   <div key={r.mod} className="flex items-center gap-3 border-b border-neutral-100 pb-2.5 last:border-0 last:pb-0">
                     <span className="w-36 shrink-0 font-mono text-[11px] text-neutral-600">{r.mod}</span>
@@ -124,7 +124,7 @@ export default function EngineeringUseCasePage() {
         >
           <p>
             An evaluation scores every diff against the rubric: types pass, tests pass, behavior
-            unchanged against the fixtures. <Em>288 call sites clear the bar. Twelve don&apos;t</Em> —
+            unchanged against the fixtures. <Em>288 call sites clear the bar. Twelve don&apos;t</Em>,
             ambiguous retry semantics, a hand-rolled mock, one module where v2 has no equivalent
             endpoint.
           </p>
@@ -143,7 +143,7 @@ export default function EngineeringUseCasePage() {
         >
           <p>
             Opening pull requests against the repo is an external write, so{" "}
-            <Em>every branch holds until the engineer approves it</Em> — policy, not etiquette. She
+            <Em>every branch holds until the engineer approves it</Em>: policy, not etiquette. She
             reads the twelve flagged diffs closely, fixes two by hand, and releases the rest
             module by module.
           </p>
@@ -155,7 +155,7 @@ export default function EngineeringUseCasePage() {
       </SceneList>
 
       <Pull accent="amber" attribution="The uncomfortable math">
-        The ticket was scoped at an engineer-month — call it $15,000 of salary nobody could spare.
+        The ticket was scoped at an engineer-month: call it $15,000 of salary nobody could spare.
         Sixteen workers rewrote 300 call sites in 50 minutes for $6.80, and the engineer spent one
         afternoon on the twelve diffs that deserved an engineer.
       </Pull>
@@ -196,7 +196,7 @@ export default function EngineeringUseCasePage() {
         </Reveal>
         <RevealGroup className="mt-8 grid gap-3 sm:grid-cols-3" stagger={0.06}>
           {[
-            ["Dependency upgrades", "One worker per package bump — each with its changelog read and its test suite run."],
+            ["Dependency upgrades", "One worker per package bump, each with its changelog read and its test suite run."],
             ["Test backfill", "Uncovered modules get a worker each; evaluations reject tests that merely assert the mock."],
             ["Lint-debt paydown", "Ten thousand warnings sharded by directory and cleared without a human touching one."],
             ["Dead-code sweeps", "Every suspected-unused export traced across the repo before a removal PR is proposed."],

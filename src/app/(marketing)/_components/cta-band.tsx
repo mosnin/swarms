@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Reveal } from "@/app/(marketing)/_components/reveal";
+import { Reveal06 } from "@/components/reveal-06/Reveal06";
 
 export function CtaBand() {
   return (
@@ -20,7 +21,7 @@ export function CtaBand() {
 
           <div className="relative">
             <h2 className="text-balance text-3xl font-medium tracking-tight text-white sm:text-4xl">
-              Give your agent a workforce.
+              Give your agent <Reveal06 restingColor="var(--reveal-on-dark)">a workforce.</Reveal06>
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-neutral-400">
               Start free. Spawn your first swarm in minutes. Pay only for the GPU-seconds you use.

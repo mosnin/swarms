@@ -21,6 +21,15 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
     --radius: 0.75rem;
+
+    /* Brand stops (the violet and blue of the logo and marketing site), as whole
+       colours, for the post-sign-in preloader's sweep. */
+    --brand-1: theme("colors.violet.600");
+    --brand-2: theme("colors.blue.500");
+    --brand-3: theme("colors.violet.400");
+    --pl-bg: hsl(var(--background));
+    --pl-fg: hsl(var(--foreground));
+    --pl-muted: hsl(var(--muted-foreground));
   }
 
   /* Neutral charcoal dark palette (low saturation — reads grey, not blue). */
@@ -240,4 +249,22 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Motion kit token mapping. The closing line's gradient sweep (reveal-06) runs
+   through the site's violet and blue and settles on the line's own colour.
+   :root lifts it above reveal-06.css, which loads later with the spec's own
+   defaults at the same specificity. */
+:root [data-reveal-06] {
+  --reveal-resting-color: theme("colors.neutral.950");
+  --reveal-color-1: theme("colors.violet.300");
+  --reveal-color-2: theme("colors.violet.500");
+  --reveal-color-3: theme("colors.blue.400");
+  --reveal-color-4: theme("colors.blue.500");
+  --reveal-color-5: theme("colors.violet.400");
+}
+:root {
+  --reveal-on-dark: theme("colors.white");
+  /* The edge blur sits above page content and below the sticky nav (z-50). */
+  --progressive-blur-z: 40;
 }

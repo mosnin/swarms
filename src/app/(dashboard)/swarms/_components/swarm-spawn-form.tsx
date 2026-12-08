@@ -77,7 +77,7 @@ export function SwarmSpawnForm() {
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <label className="block space-y-1">
-        <span className="text-sm font-medium">Tasks — one worker per line</span>
+        <span className="text-sm font-medium">Tasks: one worker per line</span>
         <textarea
           value={tasks}
           onChange={(e) => setTasks(e.target.value)}
@@ -87,7 +87,7 @@ export function SwarmSpawnForm() {
         />
       </label>
       <label className="block space-y-1">
-        <span className="text-sm font-medium">Objective (optional — shared context)</span>
+        <span className="text-sm font-medium">Objective (optional, shared context)</span>
         <input
           value={objective}
           onChange={(e) => setObjective(e.target.value)}

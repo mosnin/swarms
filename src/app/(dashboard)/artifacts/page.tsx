@@ -25,7 +25,7 @@ export default async function ArtifactsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Artifacts"
-        description="Files produced by runs — reports, transcripts, exports. Content-hashed, retention-bound."
+        description="Files produced by runs: reports, transcripts, exports. Content-hashed, retention-bound."
       />
 
       <DataTable>
@@ -42,7 +42,7 @@ export default async function ArtifactsPage() {
         <tbody>
           {artifacts.length === 0 && (
             <EmptyRow colSpan={6}>
-              No artifacts yet. Files produced by runs will appear here —{" "}
+              No artifacts yet. Files produced by runs will appear here,{" "}
               <Link href="/spawn" className="underline hover:text-foreground">
                 spawn an agent
               </Link>{" "}
@@ -67,7 +67,7 @@ export default async function ArtifactsPage() {
                 ) : a.simulationRunId ? (
                   <Id value={a.simulationRunId} href={`/simulations/${a.simulationRunId}`} />
                 ) : (
-                  "—"
+                  "None"
                 )}
               </TD>
               <TD className="text-xs text-muted-foreground">

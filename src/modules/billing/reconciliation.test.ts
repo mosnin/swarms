@@ -68,4 +68,13 @@ describe("reconcile", () => {
     );
     expect(d).toEqual([{ kind: "missing_charge_entry", jobId: "job_9", expectedMinor: 300 }]);
   });
+
+  it("flags a receipt that funds no job", () => {
+    const d = reconcile(
+      [{ id: "r1", jobId: null, amountMinor: 500, currency: "USD" }],
+      [],
+      [paymentEntry("r1", 500)],
+    );
+    expect(d).toEqual([{ kind: "receipt_without_job", receiptId: "r1" }]);
+  });
 });

@@ -58,7 +58,8 @@ Do **not** enable a real x402 provider until all are true:
 2. The real facilitator adapter is wired (currently fails closed).
 3. Payment replay/duplicate tests pass against the real adapter.
 4. Payment monitoring + alerting exists.
-5. Rate controls exist on `execute` / `execute-paid`.
+5. Rate controls exist on spawn and the paid spawn (`POST /api/v1/spawn/paid`,
+   rule `executePaid`).
 6. Durable queue + worker autoscaling configured.
 
 ## Migration / rollback

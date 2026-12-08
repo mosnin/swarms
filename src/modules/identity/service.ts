@@ -10,7 +10,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { env } from "@/lib/env";
-import { Errors } from "@/lib/errors";
+import { clientIpFrom } from "@/lib/client-ip";
+import { ErrorCode, Errors, isAppError } from "@/lib/errors";
 import { isExpired } from "@/lib/time";
 import {
   agentContext,
@@ -24,6 +25,7 @@ import { generateApiKey, hashApiKey, looksLikeApiKey } from "@/modules/identity/
 import { sanitizePermissions, type HumanRole, type Permission } from "@/modules/identity/roles";
 import { readSessionRef, type SessionRef } from "@/modules/identity/session";
 import { parseScope } from "@/server/budget/scope";
+import { countCredentialFailure } from "@/server/ratelimit/enforce";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -403,7 +405,16 @@ export async function authenticateRequest(
   db: Db = getDb(),
 ): Promise<AuthContext> {
   const token = bearerToken(request.headers);
-  if (token) return authenticateApiKey(token, db);
+  if (token) {
+    try {
+      return await authenticateApiKey(token, db);
+    } catch (error) {
+      if (isAppError(error) && error.code === ErrorCode.UNAUTHORIZED) {
+        await countCredentialFailure(clientIpFrom(request.headers));
+      }
+      throw error;
+    }
+  }
 
   const sessionRef = readSessionRef(request);
   if (sessionRef) return resolveSessionContext(sessionRef, db);

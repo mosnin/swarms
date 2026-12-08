@@ -1,4 +1,5 @@
 import { SignInNotice } from "@/app/(dashboard)/_components/sign-in-notice";
+import { Clock, DataBarVertical, Gauge, Wallet } from "@/components/jiggicons";
 import { Id } from "@/components/ui/id";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -30,25 +31,25 @@ export default async function UsagePage() {
       {usage && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatTile
-            icon={<span aria-hidden>◍</span>}
+            icon={<Wallet className="h-4 w-4" animate="none" />}
             tone="green"
             label="Available balance"
             value={format({ amountMinor: usage.balanceMinor, currency: usage.currency })}
           />
           <StatTile
-            icon={<span aria-hidden>◔</span>}
+            icon={<DataBarVertical className="h-4 w-4" animate="none" />}
             tone="blue"
             label={`Spent (last ${usage.sinceDays}d)`}
             value={format({ amountMinor: usage.totalSpentMinor, currency: usage.currency })}
           />
           <StatTile
-            icon={<span aria-hidden>◑</span>}
+            icon={<Gauge className="h-4 w-4" animate="none" />}
             tone="orange"
             label="Daily burn"
             value={format({ amountMinor: usage.dailyBurnMinor, currency: usage.currency })}
           />
           <StatTile
-            icon={<span aria-hidden>◕</span>}
+            icon={<Clock className="h-4 w-4" animate="none" />}
             tone="violet"
             label="Runway"
             value={usage.runwayDays !== null ? `${usage.runwayDays}d` : "∞"}
@@ -82,7 +83,7 @@ export default async function UsagePage() {
                 {format({ amountMinor: e.amountMinor, currency: e.currency })}
               </TD>
               <TD className="text-xs">
-                {e.jobId ? <Id value={e.jobId} href={`/jobs/${e.jobId}`} /> : "—"}
+                {e.jobId ? <Id value={e.jobId} href={`/jobs/${e.jobId}`} /> : "None"}
               </TD>
             </TR>
           ))}

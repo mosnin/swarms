@@ -1,5 +1,5 @@
 /**
- * Mock connectors for development and demos. They return deterministic output
+ * LOCAL DEV ADAPTER: mock connectors for development and demos. They return deterministic output
  * and perform NO real external I/O (no real web search, CRM, or Gmail). They
  * exist so the connector permissioning, auditing, and approval flows can be
  * exercised end-to-end safely. Enforces granted-scope access on every call.

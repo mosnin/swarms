@@ -77,7 +77,7 @@ export default async function AuditPage({
                 {e.actorUserId ?? e.actorApiKeyId ?? "system"}
               </TD>
               <TD className="font-mono text-xs align-top text-muted-foreground">
-                {e.after ? JSON.stringify(redact(e.after)) : "—"}
+                {e.after ? JSON.stringify(redact(e.after)) : "None"}
               </TD>
             </TR>
           ))}

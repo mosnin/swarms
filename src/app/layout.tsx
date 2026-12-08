@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
 import "./globals.css";
+import "./agent-orb.css";
+import "./preloader.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -11,7 +13,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Swarms",
-  description: "A paid execution layer for autonomous agents — Agent Capability Cloud.",
+  description: "A paid execution layer for autonomous agents: Agent Capability Cloud.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

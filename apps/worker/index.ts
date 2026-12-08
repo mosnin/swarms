@@ -28,12 +28,13 @@ import { reapExpiredArtifacts } from "@/modules/artifacts/artifact-service";
 import { runDueAutoReloads } from "@/modules/billing/credit-service";
 import { pgRateLimitCleanup } from "@/server/ratelimit/pgRateLimiter";
 
-const POLL_INTERVAL_MS = Number(process.env.WORKER_POLL_INTERVAL_MS ?? 1000);
-const BATCH_SIZE = Number(process.env.WORKER_BATCH_SIZE ?? 5);
-const REAP_EVERY_MS = Number(process.env.WORKER_REAP_INTERVAL_MS ?? 30_000);
-// Must exceed the maximum permitted job runtime (600s) so live long jobs are
-// not reaped while still executing on a healthy worker.
-const MAX_RUN_MS = Number(process.env.WORKER_MAX_RUN_MS ?? 660_000);
+// Validated in src/lib/env.ts: a bad value fails at boot. WORKER_MAX_RUN_MS
+// must exceed the maximum permitted job runtime (600s) so live long jobs are not
+// reaped while still executing on a healthy worker; the schema enforces that.
+const POLL_INTERVAL_MS = env.WORKER_POLL_INTERVAL_MS;
+const BATCH_SIZE = env.WORKER_BATCH_SIZE;
+const REAP_EVERY_MS = env.WORKER_REAP_INTERVAL_MS;
+const MAX_RUN_MS = env.WORKER_MAX_RUN_MS;
 
 let running = true;
 let inFlight = false;

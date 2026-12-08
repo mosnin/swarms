@@ -13,6 +13,7 @@ import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { getDb } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { preloaderSetCookieHeader } from "@/components/preloader/flag";
 import { resolveOrCreateUserByEmail } from "@/modules/identity/provisioning";
 import {
   OAUTH_STATE_COOKIE,
@@ -71,6 +72,8 @@ export async function GET(request: NextRequest): Promise<Response> {
   const dest = new URL("/dashboard", env.APP_BASE_URL);
   const res = NextResponse.redirect(dest);
   res.headers.append("Set-Cookie", sessionSetCookie(userId, Date.now()));
+  // Plays the post-sign-in preloader once on the dashboard's first paint.
+  res.headers.append("Set-Cookie", preloaderSetCookieHeader(env.NODE_ENV === "production"));
   res.headers.append("Set-Cookie", clearTransientCookie(OAUTH_STATE_COOKIE));
   res.headers.append("Set-Cookie", clearTransientCookie(OAUTH_VERIFIER_COOKIE));
   return res;

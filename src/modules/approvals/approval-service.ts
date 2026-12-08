@@ -5,17 +5,26 @@
  * service is the inbox: list what's pending, then approve (enqueue it) or reject
  * (cancel it). Approval is a HUMAN action — an agent principal cannot approve
  * its own gated spend.
+ *
+ * A gated job that was paid for over x402 keeps its payment when it is
+ * rejected: there is no refund. The payment's `payment` ledger credit, appended
+ * once at settlement, stays in the org's balance (the job never drew a hold or
+ * a charge against it), and the rejection records that outcome explicitly: an
+ * append-only retention note on the receipt, a job log line and a
+ * `payment.retained` audit event, all in the rejection's transaction.
  */
 
 import { and, desc, eq } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import { Errors } from "@/lib/errors";
+import { newId, IdPrefix } from "@/lib/ids";
 import * as schema from "@/lib/db/schema";
 import { requireOrganization, requirePermission, type AuthContext } from "@/modules/identity/access-control";
 import { writeAudit } from "@/modules/governance/audit";
 import { approveJob, cancelJob } from "@/modules/execution/job-service";
 import { dbJobStore } from "@/modules/execution/job-repository";
+import { findReceiptForJob, recordPaymentRetained } from "@/modules/billing/payment-repository";
 import { fanOutWebhook } from "@/modules/webhooks/webhook-service";
 import { getJobQueue } from "@/server/queue/queue";
 
@@ -122,22 +131,86 @@ export async function approveGatedJob(
   return { jobId: approved.id, status: approved.status };
 }
 
-/** Reject a gated job: cancel it (and flip its run to cancelled if a director). */
+/** What a rejection did with the payment that funded the job, if it was paid. */
+export interface RetainedPayment {
+  receiptId: string;
+  amountMinor: number;
+  currency: string;
+  /** Always "retained": a rejected paid job is not refunded. */
+  disposition: "retained";
+}
+
+/**
+ * Reject a gated job: cancel it (and flip its run to cancelled if a director).
+ * For a paid job the payment is retained, and the note, the job log line and
+ * the audit events commit with the cancellation in one transaction.
+ */
 export async function rejectGatedJob(
   ctx: AuthContext,
   jobId: string,
   reason: string | undefined,
   db: Db = getDb(),
-): Promise<{ jobId: string; status: string }> {
+): Promise<{ jobId: string; status: string; payment?: RetainedPayment }> {
   requireHuman(ctx);
   const job = await loadGatedJob(ctx, jobId, db);
 
-  const cancelled = await cancelJob(dbJobStore(db), jobId);
-  await setRunStatus(job, "cancelled", db);
-  await writeAudit(ctx, { action: "approval.rejected", resourceType: "job", resourceId: jobId, after: { reason: reason ?? null } }, db);
+  const { cancelled, payment } = await db.transaction(async (txRaw) => {
+    const tx = txRaw as Db;
+    const store = dbJobStore(tx);
+    const cancelledJob = await cancelJob(store, jobId);
+    await setRunStatus(job, "cancelled", tx);
+
+    let retained: RetainedPayment | null = null;
+    const receipt = await findReceiptForJob(ctx.organizationId, jobId, tx);
+    if (receipt) {
+      retained = {
+        receiptId: receipt.id,
+        amountMinor: receipt.amountMinor,
+        currency: receipt.currency,
+        disposition: "retained",
+      };
+      await recordPaymentRetained(receipt, jobId, reason ?? null, tx);
+      await store.appendLog({
+        id: newId(IdPrefix.executionLog),
+        organizationId: job.organizationId,
+        jobId,
+        level: "info",
+        message: "Payment retained: the job was rejected before it ran and is not refunded",
+        data: retained,
+        loggedAt: new Date(),
+      });
+      await writeAudit(
+        ctx,
+        {
+          action: "payment.retained",
+          resourceType: "payment_receipt",
+          resourceId: receipt.id,
+          after: { ...retained, jobId, reason: reason ?? null },
+        },
+        tx,
+      );
+    }
+    await writeAudit(
+      ctx,
+      {
+        action: "approval.rejected",
+        resourceType: "job",
+        resourceId: jobId,
+        after: { reason: reason ?? null, ...(retained ? { payment: retained } : {}) },
+      },
+      tx,
+    );
+    return { cancelled: cancelledJob, payment: retained };
+  });
+
   fanOutWebhook(
-    { organizationId: job.organizationId, jobId, eventType: "approval.rejected", data: { jobId, reason: reason ?? null } },
+    {
+      organizationId: job.organizationId,
+      jobId,
+      eventType: "approval.rejected",
+      data: { jobId, reason: reason ?? null, ...(payment ? { payment } : {}) },
+    },
     db,
   ).catch(() => undefined);
-  return { jobId: cancelled.id, status: cancelled.status };
+  return { jobId: cancelled.id, status: cancelled.status, ...(payment ? { payment } : {}) };
 }

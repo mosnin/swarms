@@ -44,6 +44,13 @@ describe("openapi.json", () => {
     expect(spec.components.schemas.Error).toBeDefined();
   });
 
+  it("splits reconciliation into a read-only GET and a repairing POST", () => {
+    const reconcile = spec.paths["/api/admin/reconcile"] as Record<string, unknown> | undefined;
+    expect(reconcile?.get, "missing GET /api/admin/reconcile").toBeDefined();
+    expect(reconcile?.post, "missing POST /api/admin/reconcile").toBeDefined();
+    expect(spec.components.schemas.ReconciliationReport).toBeDefined();
+  });
+
   it("every path has at least one operation with responses", () => {
     for (const [path, ops] of Object.entries(spec.paths)) {
       const methods = Object.values(ops) as Array<{ responses?: Record<string, unknown> }>;

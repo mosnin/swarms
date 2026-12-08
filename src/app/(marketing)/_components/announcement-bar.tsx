@@ -18,7 +18,7 @@ const MESSAGES = [
   {
     href: "/features/hosted-agents",
     chip: "New",
-    text: "Hosted agents — deploy a persistent Hermes agent in one click",
+    text: "Hosted agents: deploy a persistent Hermes agent in one click",
   },
   {
     href: "/pricing",
@@ -78,7 +78,7 @@ export function AnnouncementBar() {
               className="animate-shimmer pointer-events-none absolute inset-0 opacity-60"
               style={{ animationDuration: "7s" }}
             />
-            <div className="relative mx-auto flex h-9 max-w-5xl items-center justify-center gap-2 px-10 sm:px-12">
+            <div className="relative mx-auto flex h-9 max-w-5xl items-center justify-center gap-2 px-16">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={index}
@@ -109,12 +109,10 @@ export function AnnouncementBar() {
               <button
                 type="button"
                 onClick={dismiss}
-                aria-label="Dismiss announcement"
-                className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-neutral-400 transition-colors hover:bg-white/70 hover:text-neutral-700"
+                aria-label="Close announcement"
+                className="absolute right-3 top-1/2 h-6 -translate-y-1/2 rounded-full px-2 text-xs font-medium text-neutral-400 transition-colors hover:bg-white/70 hover:text-neutral-700"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3 w-3" aria-hidden>
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
+                Close
               </button>
             </div>
           </div>

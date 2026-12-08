@@ -188,13 +188,22 @@ export function usdToMinor(dollars: number): number {
  */
 export function format(m: Money, locale = "en-US"): string {
   const formatter = new Intl.NumberFormat(locale, { style: "currency", currency: m.currency });
+  return formatter.format(displayAmount(m, locale));
+}
+
+/**
+ * The major-unit number to hand to a display formatter (Intl, or NumberFlow
+ * through LiveNumber), built from the integer parts to avoid float drift.
+ * Display only — never used for further math.
+ */
+export function displayAmount(m: Money, locale = "en-US"): number {
+  const formatter = new Intl.NumberFormat(locale, { style: "currency", currency: m.currency });
   const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
   const divisor = 10 ** fractionDigits;
-  // Build the major.minor string from integer parts to avoid float drift.
   const negative = m.amountMinor < 0;
   const absMinor = Math.abs(m.amountMinor);
   const majorUnits = Math.trunc(absMinor / divisor);
   const minorUnits = absMinor % divisor;
   const value = Number(`${majorUnits}.${String(minorUnits).padStart(fractionDigits, "0")}`);
-  return formatter.format(negative ? -value : value);
+  return negative ? -value : value;
 }

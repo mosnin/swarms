@@ -66,6 +66,41 @@ export const spawnResponseSchema = z.object({
 });
 export type SpawnResponse = z.infer<typeof spawnResponseSchema>;
 
+/* ------------------------------ x402 -------------------------------- */
+
+/** What the server asks to be paid (one entry of a 402's `accepts`). */
+export const paymentRequirementsSchema = z.object({
+  scheme: z.string(),
+  network: z.string(),
+  /** Receiving address or account. */
+  payTo: z.string(),
+  /** Integer minor units. */
+  amountMinor: z.number().int().nonnegative(),
+  currency: z.string(),
+  /** Single-use challenge nonce. */
+  nonce: z.string(),
+  /** Digest binding the challenge to this exact request. */
+  binding: z.string(),
+  expiresAt: z.string(),
+});
+export type PaymentRequirements = z.infer<typeof paymentRequirementsSchema>;
+
+/**
+ * Pays a 402 challenge. Supplied by the caller: the SDK holds no wallet and no
+ * keys. `sign` settles or authorizes the payment described by `requirements`
+ * and returns the `X-PAYMENT` header value (base64 JSON proof
+ * `{ scheme, nonce, binding, txRef }`).
+ */
+export interface PaymentSigner {
+  sign(requirements: PaymentRequirements): Promise<string>;
+}
+
+export const paidSpawnResponseSchema = spawnResponseSchema.extend({
+  /** The receipt of the payment that funds this job. */
+  receiptId: z.string(),
+});
+export type PaidSpawnResponse = z.infer<typeof paidSpawnResponseSchema>;
+
 export const jobSchema = z.object({
   id: z.string(),
   status: z.string(),

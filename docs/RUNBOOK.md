@@ -29,9 +29,13 @@ releasing budget holds. To check: query `jobs` where `status='running'` and
 `started_at` is old. The reaper runs every `WORKER_REAP_INTERVAL_MS`.
 
 ### Reconcile the ledger
-`GET /api/admin/reconcile` (owner) returns `{ ok, discrepancies }` comparing the
-append-only ledger against payment receipts and succeeded jobs. A non-empty
-`discrepancies` list means drift — investigate before payouts.
+`GET /api/admin/reconcile` (owner) is read-only and returns
+`{ ok, discrepancies, linksToRepair, ... }` comparing the append-only ledger
+against payment receipts and succeeded jobs. A non-empty `discrepancies` list
+means drift — investigate before payouts. If `linksToRepair` is non-empty, a
+paid job missed its receipt link (a crash between settlement and the job);
+`POST /api/admin/reconcile` appends those links from the shared idempotency
+key and reports again.
 
 ### Replay webhooks
 Failed webhook deliveries are rows in `webhook_deliveries` with `status='failed'`.

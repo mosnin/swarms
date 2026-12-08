@@ -109,7 +109,7 @@ export function ApiKeysManager({ initialKeys }: { initialKeys: ApiKeyListItem[] 
         {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
         {created && (
           <div className="mt-3 rounded-md bg-muted p-3 text-sm">
-            <p className="font-semibold">Copy your key now — it will not be shown again:</p>
+            <p className="font-semibold">Copy your key now. It will not be shown again.</p>
             <code className="mt-1 block break-all font-mono">{created}</code>
           </div>
         )}

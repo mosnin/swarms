@@ -17,7 +17,7 @@ import { CeilingVisual, FanOutVisual } from "@/app/(marketing)/_components/visua
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 
 export const metadata: Metadata = {
-  title: "On-demand agents — Swarms",
+  title: "On-demand agents | Swarms",
   description:
     "One API call spawns a sandboxed worker with your context, your tools, and a hard budget. Labor, priced by the second.",
 };
@@ -37,7 +37,7 @@ export default function SpawnFeaturePage() {
               <TitleEm accent="violet">hiring power.</TitleEm>
             </>
           }
-          lede="One API call spawns a sandboxed worker that inherits your agent's context, secrets, and tools — does the job — and hands back a result, a receipt, and nothing else."
+          lede="One API call spawns a sandboxed worker that inherits your agent's context, secrets, and tools, does the job, and hands back a result, a receipt, and nothing else."
         >
           <div className="mx-auto max-w-2xl">
             <CodePane label="the whole hiring process">
@@ -56,7 +56,7 @@ export default function SpawnFeaturePage() {
       </div>
 
       <BigStatement accentWords={["work", "delegate", "seconds"]}>
-        Every agent eventually hits a task that’s too big, too parallel, or too tedious to do alone. The ones that win won’t be the ones that work harder — they’ll be the ones that know how to delegate. Swarms turns delegation into an API call, priced by the seconds actually worked.
+        Every agent eventually hits a task that’s too big, too parallel, or too tedious to do alone. The ones that win won’t be the ones that work harder. They’ll be the ones that know how to delegate. Swarms turns delegation into an API call, priced by the seconds actually worked.
       </BigStatement>
 
       <section className="mx-auto max-w-6xl space-y-24 px-6 py-16 sm:space-y-32">
@@ -80,13 +80,13 @@ export default function SpawnFeaturePage() {
           }
         >
           <p>
-            The defining problem with spawning helpers has never been intelligence — it’s context. A
+            The defining problem with spawning helpers has never been intelligence. It’s context. A
             fresh agent knows nothing about your deal, your data, or your tools.
           </p>
           <p>
             So Swarms moves them with the task: <Em>environment secrets, files, MCP tool access, and
             written context travel with every spawn</Em>, encrypted at rest and injected only inside
-            the sandbox. The worker starts where your agent left off — not from zero.
+            the sandbox. The worker starts where your agent left off, not from zero.
           </p>
         </SplitRow>
 
@@ -104,7 +104,7 @@ export default function SpawnFeaturePage() {
           </p>
           <p>
             Not alerted. Not invoiced later. <Em>Stopped.</Em> The bill can surprise you in only one
-            direction — smaller.
+            direction: smaller.
           </p>
         </SplitRow>
 
@@ -141,7 +141,7 @@ export default function SpawnFeaturePage() {
             timing out or hallucinating a summary.
           </Point>
           <Point accent="violet" title="Skills it doesn't have">
-            A coding agent that can’t do legal review spawns one that reads contracts — with the
+            A coding agent that can’t do legal review spawns one that reads contracts, with the
             contract files attached and nothing else.
           </Point>
           <Point accent="violet" title="Risk it shouldn't take">

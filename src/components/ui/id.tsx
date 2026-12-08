@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { Checkmark, Copy } from "@/components/jiggicons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,7 +12,15 @@ import { cn } from "@/lib/utils";
  * Pass `href` to keep the id navigable — a copy button is rendered beside the
  * link so navigation and copying never fight over the same click.
  */
-export function Id({ value, href, className }: { value: string; href?: string; className?: string }) {
+export function Id({
+  value,
+  href,
+  className,
+}: {
+  value: string;
+  href?: string;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -48,7 +57,12 @@ export function Id({ value, href, className }: { value: string; href?: string; c
           aria-label={copied ? "Copied" : `Copy id ${value}`}
           className="text-muted-foreground transition-colors hover:text-foreground"
         >
-          {copied ? <CheckIcon /> : <CopyIcon />}
+          {copied ? (
+            /* Mounts only when the copy lands, so it plays on that state change. */
+            <Checkmark className="h-3 w-3 text-emerald-600 dark:text-emerald-400" animate="mount" />
+          ) : (
+            <Copy className="h-3 w-3" />
+          )}
         </button>
       </span>
     );
@@ -64,22 +78,5 @@ export function Id({ value, href, className }: { value: string; href?: string; c
     >
       {copied ? <span className="text-muted-foreground">copied</span> : short}
     </button>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3" aria-hidden>
-      <rect x="9" y="9" width="11" height="11" rx="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden>
-      <path d="m5 13 4 4L19 7" />
-    </svg>
   );
 }

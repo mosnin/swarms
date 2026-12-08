@@ -18,9 +18,9 @@ import {
 import { ExtractionVisual, LedgerVisual } from "@/app/(marketing)/_components/visuals";
 
 export const metadata: Metadata = {
-  title: "Data extraction — Swarms",
+  title: "Data extraction | Swarms",
   description:
-    "Ten thousand scanned invoices, sixteen extraction workers, one validated table — and an honest exceptions queue for the forty it wasn't sure about.",
+    "Ten thousand scanned invoices, sixteen extraction workers, one validated table, and an honest exceptions queue for the forty it wasn't sure about.",
 };
 
 export default function DataUseCasePage() {
@@ -38,12 +38,12 @@ export default function DataUseCasePage() {
               <TitleEm accent="emerald">One clean table.</TitleEm>
             </>
           }
-          lede="The quarter's vendor invoices arrive as scans — crooked, stamped, occasionally handwritten. Sixteen workers read them all before the second coffee, and confess to the ones they can't."
+          lede="The quarter's vendor invoices arrive as scans: crooked, stamped, occasionally handwritten. Sixteen workers read them all before the second coffee, and confess to the ones they can't."
         />
       </div>
 
       <BigStatement accentWords={["sixteen", "same", "admit"]}>
-        Nobody&apos;s judgment improves on invoice four thousand. Humans get slower and less careful as the pile grows. Sixteen workers read page one and page ten thousand with exactly the same attention — and admit it when they aren&apos;t sure.
+        Nobody&apos;s judgment improves on invoice four thousand. Humans get slower and less careful as the pile grows. Sixteen workers read page one and page ten thousand with exactly the same attention, and admit it when they aren&apos;t sure.
       </BigStatement>
 
       {/* The story: one quarter-close morning, told hour by hour. */}
@@ -53,7 +53,7 @@ export default function DataUseCasePage() {
           time="7:02 AM"
           title="The folder nobody wanted to open."
           visual={
-            <CodePane label="one request — the whole backlog">
+            <CodePane label="one request: the whole backlog">
               {`POST /api/v1/swarms
 {
   "objective": "Extract line items from Q2 vendor invoices",
@@ -74,7 +74,7 @@ export default function DataUseCasePage() {
           <p>
             Quarter close. A finance analyst has 10,412 scanned PDFs and a warehouse table that
             needs them as rows. Instead of a data-entry vendor and a three-week wait,{" "}
-            <Em>one API call with a schema attached</Em>. Totals come back in integer minor units —
+            <Em>one API call with a schema attached</Em>. Totals come back in integer minor units,
             no floating-point money, ever.
           </p>
         </Scene>
@@ -87,12 +87,12 @@ export default function DataUseCasePage() {
           visual={<ExtractionVisual accent="emerald" />}
         >
           <p>
-            The archive shards across sixteen sandboxed workers — roughly 650 invoices each,{" "}
+            The archive shards across sixteen sandboxed workers, roughly 650 invoices each,{" "}
             <Em>all reading at once</Em>. A worker on its 600th invoice is exactly as careful as it
             was on its first.
           </p>
           <p>
-            Every row carries a confidence score. Below the threshold, a worker doesn&apos;t guess —{" "}
+            Every row carries a confidence score. Below the threshold, a worker doesn&apos;t guess,{" "}
             <Em>it routes the document to an exceptions queue</Em> and moves on. The $120 ceiling is
             hard; the run can never cost more than the number in the request.
           </p>
@@ -109,7 +109,7 @@ export default function DataUseCasePage() {
                 {[
                   { doc: "inv-0332.pdf", why: "handwritten total, low confidence" },
                   { doc: "inv-1187.pdf", why: "stamp covers the currency code" },
-                  { doc: "inv-4720.pdf", why: "two totals on page — which is final?" },
+                  { doc: "inv-4720.pdf", why: "two totals on page: which is final?" },
                   { doc: "inv-9016.pdf", why: "possible duplicate of inv-8998" },
                 ].map((r) => (
                   <div key={r.doc} className="flex items-center gap-3 border-b border-neutral-100 pb-2.5 last:border-0 last:pb-0">
@@ -127,7 +127,7 @@ export default function DataUseCasePage() {
             the page it came from.
           </p>
           <p>
-            And a queue of 40 it refused to guess on — handwritten totals, a stamp over the amount,
+            And a queue of 40 it refused to guess on: handwritten totals, a stamp over the amount,
             a suspected duplicate. <Em>Each with the reason it was held</Em>, not just a blank.
           </p>
         </Scene>
@@ -140,11 +140,11 @@ export default function DataUseCasePage() {
           visual={<LedgerVisual accent="emerald" />}
         >
           <p>
-            The analyst clears the 40 exceptions by hand — <Em>the 0.4% that genuinely needed a
-            human</Em> — and the table ships to the warehouse before the 10 AM close meeting.
+            The analyst clears the 40 exceptions by hand, <Em>the 0.4% that genuinely needed a
+            human</Em>, and the table ships to the warehouse before the 10 AM close meeting.
           </p>
           <p>
-            Beside it, the ledger: the hold, the metered GPU-seconds, the unused budget returned —
+            Beside it, the ledger: the hold, the metered GPU-seconds, the unused budget returned,
             append-only, line by line. When audit asks how a scanned stamp became a row,{" "}
             <Em>the answer is a job id and a receipt</Em>, not an intern&apos;s memory.
           </p>
@@ -152,7 +152,7 @@ export default function DataUseCasePage() {
       </SceneList>
 
       <Pull accent="emerald" attribution="The uncomfortable math">
-        The data-entry vendor quoted $0.19 per invoice and three weeks — about $1,978. This ran 56
+        The data-entry vendor quoted $0.19 per invoice and three weeks, about $1,978. This ran 56
         minutes and cost $84.10, and it told you exactly which 40 invoices it wasn&apos;t sure about.
         Vendors don&apos;t do that.
       </Pull>
@@ -177,7 +177,7 @@ export default function DataUseCasePage() {
               <p className="font-display text-4xl font-semibold tabular-nums tracking-tight text-neutral-950 sm:text-5xl">
                 <Counter value={40} />
               </p>
-              <p className="mt-2 text-sm text-neutral-500">exceptions routed to a human — 0.4%</p>
+              <p className="mt-2 text-sm text-neutral-500">exceptions routed to a human: 0.4%</p>
             </div>
           </RevealGroup>
         </div>
@@ -195,7 +195,7 @@ export default function DataUseCasePage() {
           {[
             ["Contract abstraction", "Renewal dates, caps, and termination clauses pulled from a thousand PDFs into one register."],
             ["Claims intake", "Forms, photos, and adjuster notes structured into a case record the moment they arrive."],
-            ["Resume screening", "Every application mapped to the same rubric — the 400th read as fairly as the 1st."],
+            ["Resume screening", "Every application mapped to the same rubric. The 400th read as fairly as the 1st."],
             ["Catalog normalization", "Supplier spreadsheets in nine formats reconciled into one schema, with a diff per vendor."],
             ["Lab and field reports", "Handwritten readings and scanned tables digitized with confidence scores on every cell."],
             ["Email-to-order entry", "Purchase orders buried in inbox threads extracted, validated, and queued for approval."],

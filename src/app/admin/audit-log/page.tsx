@@ -36,7 +36,7 @@ export default async function AdminAuditLogPage({
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Admin audit log</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Append-only record of every platform-admin action — reads included. {result.total.toLocaleString()} entries.
+          Append-only record of every platform-admin action, reads included. {result.total.toLocaleString()} entries.
         </p>
       </div>
 
@@ -74,13 +74,13 @@ export default async function AdminAuditLogPage({
                         {e.targetOrganizationId.slice(0, 12)}…
                       </Link>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">None</span>
                     )}
                   </td>
                   <td className="max-w-[200px] truncate px-4 py-2.5 text-xs text-muted-foreground" title={e.reason ?? undefined}>
-                    {e.reason ?? "—"}
+                    {e.reason ?? "None"}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{e.ip ?? "—"}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{e.ip ?? "None"}</td>
                 </tr>
               ))}
               {result.rows.length === 0 && (

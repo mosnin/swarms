@@ -81,11 +81,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ jobI
               {workerRuns.map((w) => (
                 <TR key={w.id}>
                   <TD className="font-mono text-xs">{w.workerId}</TD>
-                  <TD className="text-xs">{w.runnerType ?? "—"}</TD>
+                  <TD className="text-xs">{w.runnerType ?? "None"}</TD>
                   <TD>
                     <StatusPill status={w.status} />
                   </TD>
-                  <TD className="text-xs tabular-nums">{w.durationMs != null ? `${w.durationMs}ms` : "—"}</TD>
+                  <TD className="text-xs tabular-nums">{w.durationMs != null ? `${w.durationMs}ms` : "None"}</TD>
                   <TD className="text-xs tabular-nums">
                     {format({ amountMinor: w.costMinor, currency: w.costCurrency })}
                   </TD>
@@ -115,6 +115,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ jobI
 
       {receipt && (
         <Section title="Payment receipt">
+          {receipt.retainedAt && (
+            <p className="text-sm text-muted-foreground">
+              Retained: the job was rejected before it ran. The payment is not refunded.
+            </p>
+          )}
           <Json label="" value={redact(receipt)} />
         </Section>
       )}

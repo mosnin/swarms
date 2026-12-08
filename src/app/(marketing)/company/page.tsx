@@ -7,7 +7,7 @@ import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 import { BigStatement, Em, Pull, StoryHero, TitleEm } from "@/app/(marketing)/_components/story";
 
 export const metadata: Metadata = {
-  title: "Company — Swarms",
+  title: "Company | Swarms",
   description: "Why we're building the labor layer for autonomous agents.",
 };
 
@@ -15,7 +15,7 @@ const PRINCIPLES = [
   {
     n: "01",
     title: "Hard ceilings, not soft alerts",
-    body: "An alert arrives after the money is gone. A ceiling means it never leaves. We build the second kind, everywhere, even when it's harder — because 'you can never be surprised' is the entire promise.",
+    body: "An alert arrives after the money is gone. A ceiling means it never leaves. We build the second kind, everywhere, even when it's harder, because 'you can never be surprised' is the entire promise.",
   },
   {
     n: "02",
@@ -25,12 +25,12 @@ const PRINCIPLES = [
   {
     n: "03",
     title: "Sandboxes, not promises",
-    body: "Untrusted work runs in a locked room with nothing in its pockets. Isolation is a property of the architecture, not a paragraph in a policy — the safe path is the only path that exists.",
+    body: "Untrusted work runs in a locked room with nothing in its pockets. Isolation is a property of the architecture, not a paragraph in a policy. The safe path is the only path that exists.",
   },
   {
     n: "04",
     title: "Boring money math",
-    body: "Integers only. Idempotency keys on everything paid. Charging is exactly-once even when networks aren't. Financial infrastructure should be the least interesting thing about us — that takes real work.",
+    body: "Integers only. Idempotency keys on everything paid. Charging is exactly-once even when networks aren't. Financial infrastructure should be the least interesting thing about us. That takes real work.",
   },
   {
     n: "05",
@@ -66,7 +66,7 @@ export default function CompanyPage() {
       </div>
 
       <BigStatement accentWords={["delegate", "economy", "infrastructure"]}>
-        Software agents are learning to do real work. But an economy isn’t made of workers — it’s made of the ability to delegate: to hire, to pay, to verify, to hold accountable. That connective tissue is infrastructure, and someone has to build it straight.
+        Software agents are learning to do real work. But an economy isn’t made of workers. It’s made of the ability to delegate: to hire, to pay, to verify, to hold accountable. That connective tissue is infrastructure, and someone has to build it straight.
       </BigStatement>
 
       {/* The story */}
@@ -78,17 +78,17 @@ export default function CompanyPage() {
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-neutral-500">
             <p>
               The first generation of agents worked alone. They were impressive and exhausting in
-              equal measure — one context window doing the work of a department, dropping threads,
+              equal measure, one context window doing the work of a department, dropping threads,
               timing out, hallucinating under load.
             </p>
             <p>
               The fix was obvious to anyone who has ever run a team: <Em>stop making one worker do
               everything.</Em> Let it delegate. But delegation between machines needs what delegation
-              between people needs — a way to hand over context, a budget that can’t be blown, proof
+              between people needs, a way to hand over context, a budget that can’t be blown, proof
               of what was done, and someone accountable when it wasn’t.
             </p>
             <p>
-              So that’s what we built. Not a smarter model — <Em>a labor market for the models that
+              So that’s what we built. Not a smarter model: <Em>a labor market for the models that
               exist</Em>: spawn a worker in one call, hand it your tools and a ceiling, get back a
               result and a receipt. Everything else on this site is a footnote to that sentence.
             </p>
@@ -145,8 +145,8 @@ export default function CompanyPage() {
             <div className="h-full rounded-2xl border border-neutral-200 bg-white p-7">
               <p className="text-[15px] font-medium text-neutral-950">Read the source of truth</p>
               <p className="mt-2 text-[14px] leading-relaxed text-neutral-500">
-                Our security model, trust boundaries, and money rules are written down and versioned
-                — the same documents our own engineers are held to.
+                Our security model, trust boundaries, and money rules are written down and versioned:
+                the same documents our own engineers are held to.
               </p>
               <Link href="/security" className="group mt-4 inline-flex items-center text-sm font-medium text-neutral-950">
                 Security &amp; trust

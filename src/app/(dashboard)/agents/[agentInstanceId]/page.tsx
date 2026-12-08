@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { SignInNotice } from "@/app/(dashboard)/_components/sign-in-notice";
 import { AgentControls } from "@/app/(dashboard)/agents/_components/agent-controls";
 import { AgentThread } from "@/app/(dashboard)/agents/_components/agent-thread";
+import { AgentOrb, orbSeed } from "@/components/agent-orb/AgentOrb";
+import { orbState } from "@/components/agent-orb/state";
+import { LiveMoney } from "@/components/number-flow/LiveMoney";
+import { LiveNumber } from "@/components/number-flow/LiveNumber";
 import { Card, CardBody } from "@/components/ui/card";
 import { format } from "@/lib/money";
 import { tryCurrentContext } from "@/modules/identity/current";
@@ -33,6 +37,8 @@ export default async function AgentDetailPage({
     notFound();
   }
   const { agent, messages, spend } = data;
+  // A wake is running while the latest person message has no reply yet.
+  const waking = messages.some((m) => m.role === "user" && !m.processedAt);
 
   return (
     <div className="space-y-6">
@@ -42,7 +48,10 @@ export default async function AgentDetailPage({
             <Link href="/agents" className="hover:text-foreground">Hosted agents</Link>
             <span aria-hidden>/</span>
           </div>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight">{agent.name}</h1>
+          <div className="mt-1 flex items-center gap-3">
+            <AgentOrb seed={orbSeed(agent)} size={40} state={orbState(agent.status, waking)} idleBlink />
+            <h1 className="text-xl font-semibold tracking-tight">{agent.name}</h1>
+          </div>
           <p className="mt-0.5 font-mono text-xs text-muted-foreground">{agent.id} · {agent.model}</p>
         </div>
         <div className="flex items-center gap-3">
@@ -62,10 +71,10 @@ export default async function AgentDetailPage({
               <p className="text-sm font-medium">Spend</p>
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-2xl font-semibold tabular-nums">
-                  {format({ amountMinor: spend.totalSpendMinor, currency: spend.currency })}
+                  <LiveMoney money={{ amountMinor: spend.totalSpendMinor, currency: spend.currency }} />
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  across {spend.wakeCount} wake{spend.wakeCount === 1 ? "" : "s"}
+                  across <LiveNumber value={spend.wakeCount} /> wake{spend.wakeCount === 1 ? "" : "s"}
                 </span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">

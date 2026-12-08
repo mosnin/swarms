@@ -17,12 +17,15 @@
  * page, prose is light-weight neutral-600 with medium neutral-950 emphasis.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useInView, useMotionValueEvent, useScroll } from "motion/react";
+import type { JiggiconHandle } from "jiggicons-react";
 
 import { Reveal } from "@/app/(marketing)/_components/reveal";
 import { ACCENT, type Accent } from "@/app/(marketing)/_lib/site-map";
+import { Checkmark } from "@/components/jiggicons";
+import { PaidIcon, isDrawn } from "@/components/paid-icon";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -57,7 +60,7 @@ export function StoryHero({
           transition={{ duration: 0.5, ease: EASE }}
           className={`inline-flex items-center gap-2 rounded-full ${a.bg} px-3.5 py-1.5 text-xs font-medium ${a.text}`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} />
+
           {eyebrow}
         </motion.p>
 
@@ -90,7 +93,10 @@ export function StoryHero({
             className="group rounded-full bg-neutral-950 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-transform active:scale-[0.97]"
           >
             {primary.label}
-            <span className="ml-1.5 inline-block transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden>
+            <span
+              className="ml-1.5 inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden
+            >
               →
             </span>
           </Link>
@@ -132,7 +138,13 @@ export function TitleEm({ accent, children }: { accent: Accent; children: React.
 /* BigStatement — words light up as you scroll                          */
 /* ------------------------------------------------------------------ */
 
-export function BigStatement({ children, accentWords = [] }: { children: string; accentWords?: string[] }) {
+export function BigStatement({
+  children,
+  accentWords = [],
+}: {
+  children: string;
+  accentWords?: string[];
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const words = children.split(" ");
   const [lit, setLit] = useState(0);
@@ -151,7 +163,11 @@ export function BigStatement({ children, accentWords = [] }: { children: string;
             <span
               key={i}
               className={`transition-colors duration-300 ${
-                i < lit ? (emphasized ? "font-medium text-neutral-950" : "text-neutral-950") : "text-neutral-300"
+                i < lit
+                  ? emphasized
+                    ? "font-medium text-neutral-950"
+                    : "text-neutral-950"
+                  : "text-neutral-300"
               }`}
             >
               {word}{" "}
@@ -186,23 +202,24 @@ export function Scene({
   return (
     <div className="relative grid items-center gap-10 md:grid-cols-2 md:gap-16">
       {/* Time-dot on the spine (desktop): lights as the scene enters. */}
-      <motion.span
-        aria-hidden
-        initial={{ scale: 0, opacity: 0 }}
-        whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: true, margin: "-30% 0px -30% 0px" }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className={`absolute -left-[45px] top-1.5 hidden h-2.5 w-2.5 rounded-full ${a.dot} ring-4 ring-white lg:block`}
-      />
+
       <Reveal direction={flip ? "right" : "left"} className={flip ? "md:order-2" : ""}>
-        <p className={`font-mono text-xs font-medium uppercase tracking-widest ${a.text}`}>{time}</p>
+        <p className={`font-mono text-xs font-medium uppercase tracking-widest ${a.text}`}>
+          {time}
+        </p>
         <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
           {title}
         </h3>
-        <div className="mt-4 space-y-4 text-[17px] leading-relaxed text-neutral-500">{children}</div>
+        <div className="mt-4 space-y-4 text-[17px] leading-relaxed text-neutral-500">
+          {children}
+        </div>
       </Reveal>
       {visual && (
-        <Reveal direction={flip ? "left" : "right"} delay={0.08} className={flip ? "md:order-1" : ""}>
+        <Reveal
+          direction={flip ? "left" : "right"}
+          delay={0.08}
+          className={flip ? "md:order-1" : ""}
+        >
           {visual}
         </Reveal>
       )}
@@ -222,7 +239,10 @@ export function SceneList({ children }: { children: React.ReactNode }) {
   return (
     <div ref={ref} className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28">
       {/* The spine (desktop only): quiet track + scroll-drawn ink fill. */}
-      <div aria-hidden className="absolute bottom-24 left-1 top-8 hidden w-px bg-neutral-100 lg:block" />
+      <div
+        aria-hidden
+        className="absolute bottom-24 left-1 top-8 hidden w-px bg-neutral-100 lg:block"
+      />
       <motion.div
         aria-hidden
         style={{ scaleY: scrollYProgress, transformOrigin: "top", willChange: "transform" }}
@@ -262,7 +282,9 @@ export function SplitRow({
         <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
           {title}
         </h3>
-        <div className="mt-4 space-y-4 text-[17px] leading-relaxed text-neutral-500">{children}</div>
+        <div className="mt-4 space-y-4 text-[17px] leading-relaxed text-neutral-500">
+          {children}
+        </div>
       </Reveal>
       <Reveal direction={flip ? "left" : "right"} delay={0.08} className={flip ? "md:order-1" : ""}>
         {visual}
@@ -275,7 +297,15 @@ export function SplitRow({
 /* Pull quote                                                          */
 /* ------------------------------------------------------------------ */
 
-export function Pull({ accent, children, attribution }: { accent: Accent; children: React.ReactNode; attribution?: string }) {
+export function Pull({
+  accent,
+  children,
+  attribution,
+}: {
+  accent: Accent;
+  children: React.ReactNode;
+  attribution?: string;
+}) {
   const a = ACCENT[accent];
   return (
     <Reveal>
@@ -284,7 +314,9 @@ export function Pull({ accent, children, attribution }: { accent: Accent; childr
         <blockquote className="font-display text-2xl font-light leading-snug tracking-tight text-neutral-950 sm:text-3xl">
           {children}
         </blockquote>
-        {attribution && <figcaption className="mt-6 text-sm text-neutral-400">{attribution}</figcaption>}
+        {attribution && (
+          <figcaption className="mt-6 text-sm text-neutral-400">{attribution}</figcaption>
+        )}
       </figure>
     </Reveal>
   );
@@ -299,22 +331,40 @@ export function Em({ children }: { children: React.ReactNode }) {
   return <span className="font-medium text-neutral-950">{children}</span>;
 }
 
-/** A checked point in a benefits list — the check stroke draws itself in. */
-export function Point({ accent, title, children }: { accent: Accent; title: string; children: React.ReactNode }) {
+/**
+ * A point in a benefits list. Licensed builds draw the template's check,
+ * which plays once as it scrolls into view; without the drawing it is a heavy
+ * title over its explanation.
+ */
+export function Point({
+  accent,
+  title,
+  children,
+}: {
+  accent: Accent;
+  title: string;
+  children: React.ReactNode;
+}) {
   const a = ACCENT[accent];
+  const row = useRef<HTMLDivElement | null>(null);
+  const check = useRef<JiggiconHandle | null>(null);
+  const inView = useInView(row, { once: true, margin: "-15% 0px" });
+  useEffect(() => {
+    if (inView) check.current?.play();
+  }, [inView]);
+  if (!isDrawn(Checkmark)) {
+    return (
+      <div>
+        <p className="text-[15px] font-medium text-neutral-950">{title}</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-500">{children}</p>
+      </div>
+    );
+  }
   return (
-    <div className="group">
+    <div ref={row} className="group">
       <div className="flex items-center gap-2.5">
         <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${a.bg} ${a.text}`}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-2.5 w-2.5" aria-hidden>
-            <motion.path
-              d="M20 6 9 17l-5-5"
-              initial={{ pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, margin: "-15% 0px" }}
-              transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
-            />
-          </svg>
+          <PaidIcon ref={check} icon={Checkmark} className="h-2.5 w-2.5" animate="none" />
         </span>
         <p className="text-[15px] font-medium text-neutral-950">{title}</p>
       </div>
@@ -344,9 +394,7 @@ export function CodePane({ label, children }: { label: string; children: string 
   return (
     <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)]">
       <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+
         <span className="ml-2 font-mono text-[11px] text-neutral-500">{label}</span>
         <button
           type="button"

@@ -139,6 +139,36 @@ describe("createJob", () => {
     ).rejects.toMatchObject({ code: "IDEMPOTENCY_CONFLICT" });
   });
 
+  it("replays the winner when a concurrent request inserts the same key first", async () => {
+    const winner = await createJob(store, queue, baseInput(), clock);
+    // The loser read the key before the winner committed, so its insert is the
+    // first place it learns about the winner: the store inserts nothing.
+    const racing = Object.assign(Object.create(store) as InMemoryJobStore, {
+      findByIdempotencyKey: (() => {
+        let calls = 0;
+        return async (org: string, key: string) => (calls++ === 0 ? null : store.findByIdempotencyKey(org, key));
+      })(),
+      insert: async () => null,
+    });
+    const loser = await createJob(racing, queue, baseInput(), clock);
+    expect(loser).toMatchObject({ replay: true, job: { id: winner.job.id } });
+    expect(store.jobs.size).toBe(1);
+    expect(queue.enqueued).toHaveLength(1);
+  });
+
+  it("refuses a concurrent loser whose input differs from the winner's", async () => {
+    await createJob(store, queue, baseInput(), clock);
+    let calls = 0;
+    const racing = Object.assign(Object.create(store) as InMemoryJobStore, {
+      findByIdempotencyKey: async (org: string, key: string) =>
+        calls++ === 0 ? null : store.findByIdempotencyKey(org, key),
+      insert: async () => null,
+    });
+    await expect(
+      createJob(racing, queue, { ...baseInput(), input: { task: "something else" } }, clock),
+    ).rejects.toMatchObject({ code: "IDEMPOTENCY_CONFLICT" });
+  });
+
   it("creates an agent job and carries its task/model/resource bundle", async () => {
     const { job } = await createJob(
       store,

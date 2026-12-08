@@ -79,7 +79,6 @@ export function FanOutVisual({ accent = "blue" as Accent }) {
                 transition={{ duration: 0.4, delay: i * 0.06, ease: EASE }}
                 className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-1.5"
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${phase >= 2 ? "bg-emerald-500" : a.dot} transition-colors duration-300`} />
                 <span className="font-mono text-[11px] text-neutral-600">{w}</span>
                 <span className="ml-auto font-mono text-[10px] text-neutral-400">
                   {phase < 2 ? "running" : "done"}
@@ -110,7 +109,7 @@ export function CeilingVisual({ accent = "amber" as Accent }) {
   const pct = phase === 0 ? 34 : phase === 1 ? 78 : 100;
   return (
     <div ref={ref}>
-      <VisualFrame accent={accent} label="budgetUsd: 3.00 — a physical ceiling">
+      <VisualFrame accent={accent} label="budgetUsd: 3.00, a physical ceiling">
         <div className="flex items-baseline justify-between">
           <span className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-neutral-950">
             ${((pct / 100) * 3).toFixed(2)}
@@ -124,7 +123,7 @@ export function CeilingVisual({ accent = "amber" as Accent }) {
               transition={{ duration: 0.3 }}
               className={`font-mono text-[11px] font-medium ${phase === 2 ? "text-rose-600" : "text-neutral-400"}`}
             >
-              {phase === 2 ? "ceiling reached — worker stopped" : "metering GPU-seconds…"}
+              {phase === 2 ? "ceiling reached: worker stopped" : "metering GPU-seconds…"}
             </motion.span>
           </AnimatePresence>
         </div>
@@ -151,7 +150,7 @@ export function CeilingVisual({ accent = "amber" as Accent }) {
 export function InboxWakeVisual({ accent = "emerald" as Accent }) {
   const { ref, phase } = usePhase(4, 1700);
   const a = ACCENT[accent];
-  const states = ["idle — costing nothing", "message received", "awake — running task", "replied — asleep again"];
+  const states = ["idle, costing nothing", "message received", "awake, running task", "replied, asleep again"];
   return (
     <div ref={ref}>
       <VisualFrame accent={accent} label="a persistent agent's afternoon">
@@ -233,9 +232,9 @@ export function ApprovalVisual({ accent = "rose" as Accent }) {
             transition={{ duration: 0.4, ease: EASE }}
             className={`flex items-center gap-2.5 rounded-lg ${a.bg} px-3.5 py-2.5`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${a.dot} ${phase === 1 ? "animate-pulse" : ""}`} />
+
             <span className={`font-mono text-[11px] font-medium ${a.text}`}>
-              {phase < 2 ? "held for approval — nothing sent" : "approved by dana@ — released"}
+              {phase < 2 ? "held for approval: nothing sent" : "approved by dana@, released"}
             </span>
           </motion.div>
           <motion.div
@@ -243,7 +242,7 @@ export function ApprovalVisual({ accent = "rose" as Accent }) {
             transition={{ duration: 0.4, ease: EASE }}
             className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+
             <span className="font-mono text-[11px] text-neutral-600">executed · logged to the audit trail</span>
           </motion.div>
         </div>
@@ -262,7 +261,7 @@ export function ScheduleVisual({ accent = "cyan" as Accent }) {
   const runs = ["Mon 06:00", "Tue 06:00", "Wed 06:00", "Thu 06:00"];
   return (
     <div ref={ref}>
-      <VisualFrame accent={accent} label='schedule: "0 6 * * *" — the morning report'>
+      <VisualFrame accent={accent} label='schedule: "0 6 * * *", the morning report'>
         <div className="grid grid-cols-4 gap-2.5">
           {runs.map((r, i) => (
             <motion.div
@@ -301,7 +300,7 @@ export function LedgerVisual({ accent = "amber" as Accent }) {
   ];
   return (
     <div ref={ref}>
-      <VisualFrame accent={accent} label="the ledger never lies — append-only">
+      <VisualFrame accent={accent} label="the ledger never lies: append-only">
         <div className="space-y-2">
           {rows.map((row, i) => (
             <motion.div
@@ -356,7 +355,7 @@ export function ExtractionVisual({ accent = "emerald" as Accent }) {
                 transition={{ duration: 0.45, delay: i * 0.07, ease: EASE }}
                 className="flex h-6 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2"
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} />
+
                 <span className="h-1.5 flex-1 rounded-full bg-neutral-100" />
                 <span className="h-1.5 w-8 rounded-full bg-neutral-100" />
               </motion.div>

@@ -3,11 +3,14 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 
+import { LiveNumber } from "@/components/number-flow/LiveNumber";
+
 // Mirrors the real defaults in src/lib/env.ts: GPU_RATE_MINOR_PER_SECOND=2
 // ($0.02/GPU-second) and PLATFORM_FEE_BPS=2000 (20%) — this calculator is the
 // actual pricing formula, not an illustrative guess.
 const RATE_PER_SECOND = 0.02;
 const PLATFORM_FEE = 0.2;
+const USD = { style: "currency", currency: "USD" } as const;
 
 export function CostCalculator() {
   const [workers, setWorkers] = useState(4);
@@ -28,21 +31,15 @@ export function CostCalculator() {
           <Slider label="Workers per swarm" value={workers} onChange={setWorkers} min={1} max={16} unit="" />
           <Slider label="GPU-seconds per worker" value={seconds} onChange={setSeconds} min={5} max={120} unit="s" />
           <p className="text-xs leading-relaxed text-neutral-400">
-            $0.02 / GPU-second, 20% platform fee on metered usage — the real formula behind every run.
+            $0.02 / GPU-second, 20% platform fee on metered usage: the real formula behind every run.
           </p>
         </div>
 
         <div className="flex flex-col justify-center">
           <p className="text-sm text-neutral-400">Estimated cost</p>
-          <motion.p
-            key={total.toFixed(2)}
-            initial={{ opacity: 0.4, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className="font-display text-5xl font-semibold tabular-nums tracking-tight text-neutral-950"
-          >
-            ${total.toFixed(2)}
-          </motion.p>
+          <p className="font-display text-5xl font-semibold tabular-nums tracking-tight text-neutral-950">
+            <LiveNumber value={total} format={USD} locales="en-US" />
+          </p>
 
           <div className="mt-6 h-2.5 w-full overflow-hidden rounded-full bg-neutral-100">
             <motion.div
@@ -52,8 +49,12 @@ export function CostCalculator() {
             />
           </div>
           <div className="mt-3 flex justify-between text-xs text-neutral-400">
-            <span>Compute · ${compute.toFixed(2)}</span>
-            <span>Platform fee · ${fee.toFixed(2)}</span>
+            <span>
+              Compute · <LiveNumber value={compute} format={USD} locales="en-US" />
+            </span>
+            <span>
+              Platform fee · <LiveNumber value={fee} format={USD} locales="en-US" />
+            </span>
           </div>
         </div>
       </div>

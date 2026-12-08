@@ -32,6 +32,29 @@
         }
       }
     },
+    "/api/v1/spawn/paid": {
+      "post": {
+        "tags": ["agents"],
+        "summary": "Spawn a worker agent paid for over x402",
+        "description": "Without an X-PAYMENT header, answers 402 with the payment requirements in `accepts`. Repeat the same request (same idempotencyKey, which is required here) with the signed proof in X-PAYMENT: the payment is settled and the job is created with its receipt linked. Repeating a paid request returns the same job and receipt and charges nothing.",
+        "parameters": [
+          { "name": "X-PAYMENT", "in": "header", "required": false, "schema": { "type": "string" }, "description": "Base64 JSON payment proof { scheme, nonce, binding, txRef }." }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SpawnRequest" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "Agent spawned; the response carries receiptId" },
+          "400": { "description": "Invalid body, missing idempotencyKey, or malformed X-PAYMENT" },
+          "402": { "description": "Payment required (body has `accepts`), proof refused, or budget exceeded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } },
+          "403": { "description": "Policy denied or forbidden" },
+          "409": { "description": "Idempotency conflict, or the request's job is already funded by another payment" }
+        }
+      }
+    },
     "/api/v1/jobs/{jobId}": {
       "get": {
         "tags": ["execution"],
@@ -103,7 +126,29 @@
       }
     },
     "/api/health": { "get": { "tags": ["ops"], "summary": "Liveness", "security": [], "responses": { "200": { "description": "OK" } } } },
-    "/api/ready": { "get": { "tags": ["ops"], "summary": "Readiness", "security": [], "responses": { "200": { "description": "Ready" }, "503": { "description": "Not ready" } } } }
+    "/api/ready": { "get": { "tags": ["ops"], "summary": "Readiness", "security": [], "responses": { "200": { "description": "Ready" }, "503": { "description": "Not ready" } } } },
+    "/api/admin/reconcile": {
+      "get": {
+        "tags": ["ops"],
+        "summary": "Reconcile the org's ledger (read-only)",
+        "description": "Owner only. Compares receipts and succeeded jobs against the ledger and reports discrepancies, plus the missing receipt to job links a repair would append (`linksToRepair`). Writes nothing.",
+        "responses": {
+          "200": { "description": "Reconciliation report", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/ReconciliationReport" } } } } } },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Not the owner" }
+        }
+      },
+      "post": {
+        "tags": ["ops"],
+        "summary": "Repair receipt to job links, then reconcile",
+        "description": "Owner only. Appends the missing receipt to job links derived from the shared idempotency key (append-only, idempotent, audited), then returns the same report as GET with `linksRepaired` set.",
+        "responses": {
+          "200": { "description": "Reconciliation report after the repair", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/ReconciliationReport" } } } } } },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Not the owner" }
+        }
+      }
+    }
   },
   "components": {
     "securitySchemes": {
@@ -193,6 +238,34 @@
       "ErrorEnvelope": {
         "type": "object",
         "properties": { "error": { "$ref": "#/components/schemas/Error" } }
+      },
+      "ReconciliationReport": {
+        "type": "object",
+        "required": ["ok", "linksRepaired", "linksToRepair", "receiptsChecked", "jobsChecked", "discrepancies"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "linksRepaired": { "type": "integer", "description": "Links this call appended; always 0 on GET." },
+          "linksToRepair": {
+            "type": "array",
+            "description": "Missing links a repair would append; empty after a repair.",
+            "items": { "type": "object", "properties": { "receiptId": { "type": "string" }, "jobId": { "type": "string" } } }
+          },
+          "receiptsChecked": { "type": "integer" },
+          "jobsChecked": { "type": "integer" },
+          "discrepancies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "enum": ["missing_payment_entry", "payment_amount_mismatch", "receipt_without_job", "missing_charge_entry"] },
+                "receiptId": { "type": "string" },
+                "jobId": { "type": "string" },
+                "expectedMinor": { "type": "integer" },
+                "foundMinor": { "type": "integer" }
+              }
+            }
+          }
+        }
       }
     }
   }

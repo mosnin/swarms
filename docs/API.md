@@ -40,7 +40,7 @@ payment to the key so retries never double-charge.
 | Method | Path | Permission | Notes |
 |---|---|---|---|
 | POST | `/api/v1/execute` | `jobs.create` | Free execution. Policy + budget gated. |
-| POST | `/api/v1/execute-paid` | `jobs.create` | x402-gated. Returns 402 + requirements when unpaid. |
+| POST | `/api/v1/spawn/paid` | `jobs.create` | x402-gated spawn. Returns 402 + requirements when unpaid; `idempotencyKey` required. The job's receipt is linked in the job's transaction (`receiptId` in the response). |
 | GET | `/api/v1/jobs/{jobId}` | `jobs.read` | Job status/output. |
 | GET | `/api/v1/jobs/{jobId}/logs` | `jobs.read` | Execution logs. |
 | POST | `/api/v1/jobs/{jobId}/cancel` | `jobs.cancel` | Cancel non-terminal job; releases hold. |
@@ -73,7 +73,7 @@ Response:
 
 | Method | Path | Permission |
 |---|---|---|
-| POST | `/api/v1/swarms/run` | `jobs.create` |
+| POST | `/api/v1/swarms` | `jobs.create` |
 | GET | `/api/v1/swarms/{swarmRunId}` | `jobs.read` |
 | GET | `/api/v1/swarms/{swarmRunId}/logs` | `jobs.read` |
 
@@ -99,12 +99,16 @@ Response:
 ### Ops
 
 `GET /api/health` (liveness), `GET /api/ready` (readiness; checks Postgres),
-`GET /api/admin/diagnostics` (owner only).
+`GET /api/admin/diagnostics` (owner only), `GET /api/admin/reconcile` (owner
+only; read-only ledger reconciliation, lists the receipt to job links a repair
+would append) and `POST /api/admin/reconcile` (owner only; appends those links,
+then reports).
 
 ## Rate limits
 
-Not yet enforced — see [`KNOWN_RISKS.md`](./KNOWN_RISKS.md) (KR-3). Budgets and
-policies bound spend in the meantime.
+Enforced per principal (API key for agents, org for sessions); see
+[`KNOWN_RISKS.md`](./KNOWN_RISKS.md) (KR-3) and `src/server/ratelimit/enforce.ts`.
+The paid spawn has its own rule (`executePaid`, 30 per minute).
 
 ## x402 payments
 

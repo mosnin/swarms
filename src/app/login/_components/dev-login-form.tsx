@@ -49,7 +49,7 @@ export function DevLoginForm({ defaultEmail }: { defaultEmail?: string }) {
         {busy ? "Signing in…" : "Continue"}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        Development sign-in — production uses your identity provider.
+        Development sign-in. Production uses your identity provider.
       </p>
     </form>
   );

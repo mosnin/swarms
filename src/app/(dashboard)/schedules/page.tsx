@@ -37,7 +37,7 @@ export default async function SchedulesPage() {
         <tbody>
           {schedules.length === 0 && (
             <EmptyRow colSpan={7}>
-              No schedules yet. Put recurring runs on a cron —{" "}
+              No schedules yet. Put recurring runs on a cron,{" "}
               <Link href="/docs" className="underline hover:text-foreground">
                 see the docs
               </Link>{" "}
@@ -64,10 +64,10 @@ export default async function SchedulesPage() {
                 <StatusPill status={s.status} />
               </TD>
               <TD className="text-xs text-muted-foreground">
-                {s.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : "—"}
+                {s.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : "None"}
               </TD>
               <TD className="text-xs text-muted-foreground">
-                {s.lastRunAt ? new Date(s.lastRunAt).toLocaleString() : "—"}
+                {s.lastRunAt ? new Date(s.lastRunAt).toLocaleString() : "None"}
               </TD>
               <TD className="text-xs tabular-nums">{s.runCount}</TD>
             </TR>

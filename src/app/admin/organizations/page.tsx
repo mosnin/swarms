@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 
+import { Search } from "@/components/jiggicons";
 import { Card } from "@/components/ui/card";
 import { clientIpFrom } from "@/lib/client-ip";
 import { requestIdFrom } from "@/lib/request-id";
@@ -46,9 +47,10 @@ export default async function AdminOrganizationsPage({
       </div>
 
       <form className="relative max-w-sm">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden>
-          <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" strokeLinecap="round" />
-        </svg>
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          animate="none"
+        />
         <input
           type="text"
           name="search"
@@ -74,17 +76,24 @@ export default async function AdminOrganizationsPage({
               {result.rows.map((org) => (
                 <tr key={org.id} className="border-b last:border-0 hover:bg-muted/30">
                   <td className="px-4 py-2.5">
-                    <Link href={`/admin/organizations/${org.id}`} className="font-medium hover:underline">
+                    <Link
+                      href={`/admin/organizations/${org.id}`}
+                      className="font-medium hover:underline"
+                    >
                       {org.name}
                     </Link>
                     <div className="text-xs text-muted-foreground">{org.slug}</div>
                   </td>
                   <td className="px-4 py-2.5">
-                    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[org.status] ?? "bg-muted text-muted-foreground"}`}>
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[org.status] ?? "bg-muted text-muted-foreground"}`}
+                    >
                       {org.status}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 tabular-nums text-muted-foreground">{org.memberCount}</td>
+                  <td className="px-4 py-2.5 tabular-nums text-muted-foreground">
+                    {org.memberCount}
+                  </td>
                   <td className="px-4 py-2.5 tabular-nums text-muted-foreground">{org.jobCount}</td>
                   <td className="px-4 py-2.5 text-muted-foreground">
                     {new Date(org.createdAt).toLocaleDateString()}
@@ -105,7 +114,9 @@ export default async function AdminOrganizationsPage({
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>Page {page} of {totalPages}</span>
+          <span>
+            Page {page} of {totalPages}
+          </span>
           <div className="flex gap-2">
             {page > 1 && (
               <Link

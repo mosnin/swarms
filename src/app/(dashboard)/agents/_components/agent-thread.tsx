@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { AgentOrb, orbSeed } from "@/components/agent-orb/AgentOrb";
+import { orbState } from "@/components/agent-orb/state";
 import { cn } from "@/lib/utils";
 
 interface ThreadMessage {
@@ -79,11 +81,12 @@ export function AgentThread({
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {initialMessages.length === 0 && (
           <p className="py-12 text-center text-sm text-muted-foreground">
-            No messages yet. Say something — the agent wakes, runs, and replies here.
+            No messages yet. Say something. The agent wakes, runs, and replies here.
           </p>
         )}
         {initialMessages.map((m) => (
-          <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+          <div key={m.id} className={cn("flex items-end gap-2", m.role === "user" ? "justify-end" : "justify-start")}>
+            {m.role !== "user" && <AgentOrb seed={orbSeed({ id: agentInstanceId })} size={24} state={orbState(status)} />}
             <div
               className={cn(
                 "max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm",
@@ -106,7 +109,8 @@ export function AgentThread({
           </div>
         ))}
         {awaitingReply && (
-          <div className="flex justify-start">
+          <div className="flex items-end justify-start gap-2">
+            <AgentOrb seed={orbSeed({ id: agentInstanceId })} size={24} state="working" />
             <div className="rounded-2xl rounded-bl-md bg-muted px-3.5 py-2 text-sm text-muted-foreground">
               <span className="inline-flex gap-1">
                 <span className="animate-pulse">●</span>

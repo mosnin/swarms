@@ -1,9 +1,16 @@
+import { cookies } from "next/headers";
+
+import { PostSignInPreloader } from "@/components/preloader/PostSignInPreloader";
+import { PRELOADER_FLAG } from "@/components/preloader/flag";
 import { CommandPalette } from "@/app/(dashboard)/_components/command-palette";
 import { Sidebar } from "@/app/(dashboard)/_components/sidebar";
 
 export const dynamic = "force-dynamic";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // Set once by the sign-in routes: the first dashboard paint after a sign-in plays the preloader.
+  const preload = (await cookies()).get(PRELOADER_FLAG)?.value === "1";
+
   return (
     <div className="min-h-screen bg-canvas">
       <div className="mx-auto min-h-screen max-w-[1600px] sm:p-3">
@@ -16,6 +23,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </main>
         </div>
       </div>
+      <PostSignInPreloader
+        play={preload}
+        logoSrc="/logo-mark.png"
+        productName="Swarms"
+        colors={["var(--brand-1)", "var(--brand-2)", "var(--brand-3)"]}
+      />
     </div>
   );
 }

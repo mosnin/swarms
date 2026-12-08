@@ -6,14 +6,13 @@ import { CtaBand } from "@/app/(marketing)/_components/cta-band";
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 import { Comparison } from "@/app/(marketing)/pricing/_components/comparison";
 import { CostCalculator } from "@/app/(marketing)/pricing/_components/cost-calculator";
+import { Checkmark } from "@/components/jiggicons";
+import { PaidIcon, isDrawn } from "@/components/paid-icon";
 
-export const metadata: Metadata = { title: "Pricing — Swarms" };
+export const metadata: Metadata = { title: "Pricing | Swarms" };
 
-const check = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" aria-hidden>
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
+/** List checks are part of the template only when the build has the drawing. */
+const checked = isDrawn(Checkmark);
 
 const TIERS = [
   {
@@ -75,7 +74,7 @@ export default function PricingPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-neutral-500">
             You rent GPU by the second and pay for exactly what your agents use. A budget is a hard
-            ceiling — you can never be surprised by the bill.
+            ceiling. You can never be surprised by the bill.
           </p>
         </Reveal>
       </section>
@@ -87,7 +86,10 @@ export default function PricingPage() {
       </section>
 
       <section className="px-6 py-20">
-        <RevealGroup className="mx-auto grid max-w-5xl items-start gap-5 md:grid-cols-3" stagger={0.1}>
+        <RevealGroup
+          className="mx-auto grid max-w-5xl items-start gap-5 md:grid-cols-3"
+          stagger={0.1}
+        >
           {TIERS.map((t) => (
             <div
               key={t.name}
@@ -122,8 +124,8 @@ export default function PricingPage() {
               </Link>
               <ul className="mt-6 space-y-2.5">
                 {t.features.map((f) => (
-                  <li key={f} className="flex gap-2.5 text-sm text-neutral-500">
-                    {check}
+                  <li key={f} className={`text-sm text-neutral-500 ${checked ? "flex gap-2.5" : ""}`}>
+                    <PaidIcon icon={Checkmark} className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" animate="none" />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -138,8 +140,11 @@ export default function PricingPage() {
       <Reveal className="mx-auto max-w-2xl px-6 pb-24 text-center">
         <p className="text-sm text-neutral-400">
           GPU-seconds are billed in integer minor units with an append-only ledger and exactly-once
-          charging. Set a <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13px] text-neutral-600">budgetUsd</code> on
-          any run and the platform physically cannot exceed it.
+          charging. Set a{" "}
+          <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13px] text-neutral-600">
+            budgetUsd
+          </code>{" "}
+          on any run and the platform physically cannot exceed it.
         </p>
       </Reveal>
 

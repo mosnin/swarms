@@ -5,34 +5,35 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import {
+  Building,
+  Dashboard,
+  Dismiss,
+  DocumentText,
+  List,
+  Navigation,
+  ShieldCheckmark,
+} from "@/components/jiggicons";
+import type { JiggiconComponent } from "jiggicons-react";
 import { cn } from "@/lib/utils";
 
-type IconProps = { className?: string };
-const Svg = ({ children, className }: IconProps & { children: React.ReactNode }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={cn("h-[18px] w-[18px] shrink-0", className)}
-    aria-hidden
-  >
-    {children}
-  </svg>
-);
+/* ------------------------------------------------------------------ */
+/* Icons: Jiggicons at 18px in currentColor; solid marks the active row. */
+/* ------------------------------------------------------------------ */
+type IconProps = { className?: string; variant?: "outline" | "solid" };
+const icon = (Glyph: JiggiconComponent) =>
+  function NavIcon({ className, variant }: IconProps) {
+    return <Glyph variant={variant} className={cn("h-[18px] w-[18px] shrink-0", className)} />;
+  };
 
 const Icons = {
-  overview: (p: IconProps) => (
-    <Svg {...p}><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></Svg>
-  ),
-  organizations: (p: IconProps) => (<Svg {...p}><rect x="3" y="10" width="7" height="11" rx="1" /><rect x="14" y="4" width="7" height="17" rx="1" /><path d="M6 14h1M6 17h1M17 8h1M17 11h1M17 14h1" /></Svg>),
-  jobs: (p: IconProps) => (<Svg {...p}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r="1.1" /><circle cx="3.5" cy="12" r="1.1" /><circle cx="3.5" cy="18" r="1.1" /></Svg>),
-  audit: (p: IconProps) => (<Svg {...p}><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" /><path d="M14 3v5h5M8 13h8M8 17h5" /></Svg>),
-  menu: (p: IconProps) => (<Svg {...p}><path d="M4 6h16M4 12h16M4 18h16" /></Svg>),
-  close: (p: IconProps) => (<Svg {...p}><path d="M6 6l12 12M18 6 6 18" /></Svg>),
-  shield: (p: IconProps) => (<Svg {...p}><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" /><path d="M9 11.5l2 2 4-4" /></Svg>),
+  overview: icon(Dashboard),
+  organizations: icon(Building),
+  jobs: icon(List),
+  audit: icon(DocumentText),
+  menu: icon(Navigation),
+  close: icon(Dismiss),
+  shield: icon(ShieldCheckmark),
 };
 
 const ITEMS: { href: string; label: string; icon: (p: IconProps) => React.ReactNode }[] = [
@@ -50,7 +51,8 @@ export function AdminSidebar({ email }: { email: string }) {
   useEffect(() => setMounted(true), []);
   useEffect(() => setMobileOpen(false), [pathname]);
 
-  const isActive = (href: string) => pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
 
   return (
     <>
@@ -86,7 +88,10 @@ export function AdminSidebar({ email }: { email: string }) {
         )}
       >
         <div className="flex h-14 items-center gap-2 px-3">
-          <Link href="/admin" className="flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 font-semibold tracking-tight">
+          <Link
+            href="/admin"
+            className="flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 font-semibold tracking-tight"
+          >
             <Brand />
             <span className="truncate text-[15px]">Admin</span>
           </Link>
@@ -123,7 +128,13 @@ export function AdminSidebar({ email }: { email: string }) {
                     )}
                   >
                     <span className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none">
-                      {item.icon({ className: cn("h-[17px] w-[17px]", active ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground") })}
+                      {item.icon({
+                        className: cn(
+                          "h-[17px] w-[17px]",
+                          active ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground",
+                        ),
+                        variant: active ? "solid" : "outline",
+                      })}
                     </span>
                     <span className="truncate">{item.label}</span>
                   </Link>
@@ -134,8 +145,13 @@ export function AdminSidebar({ email }: { email: string }) {
         </nav>
 
         <div className="border-t p-3">
-          <p className="truncate text-[11px] text-muted-foreground" title={email}>{email}</p>
-          <Link href="/dashboard" className="mt-1 block text-[11px] text-muted-foreground hover:text-foreground">
+          <p className="truncate text-[11px] text-muted-foreground" title={email}>
+            {email}
+          </p>
+          <Link
+            href="/dashboard"
+            className="mt-1 block text-[11px] text-muted-foreground hover:text-foreground"
+          >
             ← Back to dashboard
           </Link>
         </div>
@@ -145,5 +161,14 @@ export function AdminSidebar({ email }: { email: string }) {
 }
 
 function Brand() {
-  return <Image src="/logo-mark.png" alt="" width={512} height={512} className="-my-1 h-8 w-8 shrink-0" priority />;
+  return (
+    <Image
+      src="/logo-mark.png"
+      alt=""
+      width={512}
+      height={512}
+      className="-my-1 h-8 w-8 shrink-0"
+      priority
+    />
+  );
 }

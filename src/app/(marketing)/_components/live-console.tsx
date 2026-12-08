@@ -55,8 +55,7 @@ export function LiveConsole() {
       {/* Header */}
       <div className="flex items-center gap-2.5 border-b border-neutral-100 px-5 py-3.5">
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+
         </span>
         <span className="font-mono text-[12px] tracking-tight text-neutral-500">POST /api/v1/swarms</span>
       </div>
@@ -78,18 +77,18 @@ export function LiveConsole() {
 
         {/* Fan-out diagram */}
         <div className="mt-5 flex items-center justify-between px-1">
-          <Node label="you" lit filled />
+          <Node label="you" />
           <Connector lit={phase !== "request"} />
           <div className="flex flex-col gap-3">
             {WORKERS.map((w, i) => (
               <div key={w} className="flex items-center gap-2">
                 <Connector lit={litWorkers > i} short />
-                <Node label={w} lit={litWorkers > i} />
+                <Node label={w} />
               </div>
             ))}
           </div>
           <Connector lit={phase === "settled"} />
-          <Node label="merged" lit={phase === "settled"} filled />
+          <Node label="merged" />
         </div>
 
         {/* Response line */}
@@ -117,17 +116,9 @@ export function LiveConsole() {
   );
 }
 
-function Node({ label, lit, filled = false }: { label: string; lit: boolean; filled?: boolean }) {
+function Node({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <motion.span
-        animate={{
-          backgroundColor: lit ? (filled ? "#7c3aed" : "#ede9fe") : "#f5f5f4",
-          scale: lit ? 1 : 0.85,
-        }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className={`h-3 w-3 rounded-full ring-4 ${lit ? "ring-violet-100" : "ring-transparent"}`}
-      />
       <span className="font-mono text-[10px] text-neutral-400">{label}</span>
     </div>
   );

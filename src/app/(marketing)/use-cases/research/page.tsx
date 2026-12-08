@@ -18,9 +18,9 @@ import {
 import { FanOutVisual, LedgerVisual } from "@/app/(marketing)/_components/visuals";
 
 export const metadata: Metadata = {
-  title: "Deep research — Swarms",
+  title: "Deep research | Swarms",
   description:
-    "Due diligence that used to take an analyst a week, done in parallel before lunch — with a receipt for every source read.",
+    "Due diligence that used to take an analyst a week, done in parallel before lunch, with a receipt for every source read.",
 };
 
 export default function ResearchUseCasePage() {
@@ -38,12 +38,12 @@ export default function ResearchUseCasePage() {
               <TitleEm accent="violet">Done before lunch.</TitleEm>
             </>
           }
-          lede="The bottleneck in research was never reading speed — it was that one person can only read one thing at a time. Swarms removes the 'one person' part."
+          lede="The bottleneck in research was never reading speed. It was that one person can only read one thing at a time. Swarms removes the 'one person' part."
         />
       </div>
 
       <BigStatement accentWords={["twelve", "parallel", "once"]}>
-        A diligence brief has twelve threads — the market, the team, the filings, the competitors, the customers, the lawsuits. A human works them one by one and the picture arrives in pieces. A swarm works them in parallel and the picture arrives at once.
+        A diligence brief has twelve threads: the market, the team, the filings, the competitors, the customers, the lawsuits. A human works them one by one and the picture arrives in pieces. A swarm works them in parallel and the picture arrives at once.
       </BigStatement>
 
       {/* The story: one morning, told hour by hour. */}
@@ -53,7 +53,7 @@ export default function ResearchUseCasePage() {
           time="9:12 AM"
           title="The brief lands."
           visual={
-            <CodePane label="one request — the whole engagement">
+            <CodePane label="one request: the whole engagement">
               {`POST /api/v1/swarms
 {
   "objective": "Should we lead the Series B in Meridian Robotics?",
@@ -63,7 +63,7 @@ export default function ResearchUseCasePage() {
     "Summarize all public filings, patents, and litigation",
     "Collect customer sentiment from reviews and forums",
     "Stress-test the pricing model against competitors",
-    "Draft the bear case — argue AGAINST the deal"
+    "Draft the bear case: argue AGAINST the deal"
   ],
   "aggregatorTask": "Merge into an investment memo with a clear recommendation",
   "budgetUsd": 4.00
@@ -72,7 +72,7 @@ export default function ResearchUseCasePage() {
           }
         >
           <p>
-            A partner forwards the deal. Your agent doesn’t open forty tabs — it{" "}
+            A partner forwards the deal. Your agent doesn’t open forty tabs. It{" "}
             <Em>writes six research briefs and files one API call</Em>. Note the last task: one
             worker’s entire job is to argue against the deal. Try staffing that with humans who
             all want the deal to close.
@@ -88,11 +88,11 @@ export default function ResearchUseCasePage() {
         >
           <p>
             Each task becomes a sandboxed worker with the deal context attached. They read filings,
-            crawl reviews, and pull market data <Em>simultaneously — nobody waits for anybody</Em>.
+            crawl reviews, and pull market data <Em>simultaneously. Nobody waits for anybody</Em>.
           </p>
           <p>
             The budget is a hard $4.00 ceiling across the whole run. If a worker rabbit-holes, it
-            gets stopped at its share of the line — the run degrades gracefully instead of the bill
+            gets stopped at its share of the line, the run degrades gracefully instead of the bill
             exploding.
           </p>
         </Scene>
@@ -108,7 +108,7 @@ export default function ResearchUseCasePage() {
             case given its own section, every claim traceable to the worker that produced it.
           </p>
           <p>
-            Beside it, the ledger: <Em>what ran, for how long, for how much</Em> — line by line,
+            Beside it, the ledger: <Em>what ran, for how long, for how much</Em>, line by line,
             append-only. When the IC asks “where did this number come from?”, the answer is a job id,
             not a shrug.
           </p>
@@ -140,15 +140,15 @@ export default function ResearchUseCasePage() {
         >
           <p>
             By 10:15 the partner is doing the only work that ever needed a partner:{" "}
-            <Em>judging the argument</Em>. The reading, collating, and first-drafting — the week of
-            it — happened while the coffee was still warm.
+            <Em>judging the argument</Em>. The reading, collating, and first-drafting, the week of
+            it, happened while the coffee was still warm.
           </p>
         </Scene>
       </SceneList>
 
       <Pull accent="violet" attribution="The uncomfortable math">
         An analyst-week costs a few thousand dollars and arrives Friday. This ran for 28 minutes and
-        cost $3.61 — and the bear case was the best-argued section in the memo.
+        cost $3.61, and the bear case was the best-argued section in the memo.
       </Pull>
 
       {/* Numbers strip */}
@@ -187,7 +187,7 @@ export default function ResearchUseCasePage() {
         </Reveal>
         <RevealGroup className="mt-8 grid gap-3 sm:grid-cols-3" stagger={0.06}>
           {[
-            ["Competitive teardowns", "One worker per competitor. Every pricing page, changelog, and job posting — weekly."],
+            ["Competitive teardowns", "One worker per competitor. Every pricing page, changelog, and job posting, weekly."],
             ["Literature reviews", "Forty papers, one worker each, merged into a single methods-aware synthesis."],
             ["RFP & vendor analysis", "Each proposal scored against the same rubric by workers that never get tired on page 60."],
             ["Regulatory scans", "New rules across nine jurisdictions, summarized with citations before the team logs on."],

@@ -482,7 +482,7 @@ export async function applyCompletedWakes(db: Db = getDb(), clock: Clock = syste
 
     const outputText =
       job.status === "failed"
-        ? "(wake failed — see job logs)"
+        ? "(wake failed, see job logs)"
         : typeof job.output === "string"
           ? job.output
           : JSON.stringify(job.output ?? "").slice(0, 4_000);

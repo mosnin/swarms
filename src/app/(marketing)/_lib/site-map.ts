@@ -90,7 +90,7 @@ export const USE_CASES: SitePage[] = [
     slug: "engineering",
     href: "/use-cases/engineering",
     name: "Engineering",
-    tagline: "Review, migrate, and test across a codebase — one worker per file.",
+    tagline: "Review, migrate, and test across a codebase, one worker per file.",
     accent: "amber",
   },
   {

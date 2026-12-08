@@ -142,6 +142,20 @@ export const envSchema = z.object({
   COST_ANOMALY_MIN_MINOR: z.coerce.number().int().nonnegative().default(100),
   COST_ANOMALY_WINDOW: z.coerce.number().int().positive().default(20),
 
+  // Standalone worker (apps/worker) loop tuning. A typo or a non-number here
+  // fails at boot instead of turning the poll loop into a NaN busy-loop.
+  WORKER_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(1000),
+  WORKER_BATCH_SIZE: z.coerce.number().int().positive().default(5),
+  WORKER_REAP_INTERVAL_MS: z.coerce.number().int().positive().default(30_000),
+  // Jobs running longer than this are reaped as orphaned. It must exceed the
+  // maximum permitted job runtime (600s), or live jobs on a healthy worker
+  // would be reaped mid-run.
+  WORKER_MAX_RUN_MS: z.coerce
+    .number()
+    .int()
+    .min(600_001, "WORKER_MAX_RUN_MS must exceed the 600000 ms maximum job runtime")
+    .default(660_000),
+
   // Evaluators (LLM-as-judge): default model for the scoring pass (falls back to
   // AGENT_DEFAULT_MODEL). Scoring reuses the agent runtime, so it runs in the
   // same isolated sandbox provider as agents.

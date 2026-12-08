@@ -20,7 +20,7 @@ export default async function SimulationsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Simulations"
-        description="CrewAI persona crews — parallel research panels and collaborative ICP simulations."
+        description="CrewAI persona crews, parallel research panels and collaborative ICP simulations."
       />
 
       <DataTable>
@@ -38,7 +38,7 @@ export default async function SimulationsPage() {
         <tbody>
           {runs.length === 0 && (
             <EmptyRow colSpan={7}>
-              No simulations yet. Persona crews run panels and ICP interviews for you —{" "}
+              No simulations yet. Persona crews run panels and ICP interviews for you,{" "}
               <Link href="/docs" className="underline hover:text-foreground">
                 see the docs
               </Link>{" "}
@@ -53,7 +53,7 @@ export default async function SimulationsPage() {
                 </Link>
               </TD>
               <TD className="text-xs">{r.mode}</TD>
-              <TD className="text-xs text-muted-foreground">{r.frameworkId ?? "—"}</TD>
+              <TD className="text-xs text-muted-foreground">{r.frameworkId ?? "None"}</TD>
               <TD className="text-xs tabular-nums">{r.agentCount}</TD>
               <TD>
                 <StatusPill status={r.status} />

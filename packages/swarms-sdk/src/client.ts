@@ -15,6 +15,8 @@ import {
   evaluationSchema,
   jobLogSchema,
   jobSchema,
+  paidSpawnResponseSchema,
+  paymentRequirementsSchema,
   pendingApprovalSchema,
   scheduleSchema,
   simulationEstimateSchema,
@@ -32,6 +34,8 @@ import {
   type EvaluationResponse,
   type Job,
   type JobLog,
+  type PaidSpawnResponse,
+  type PaymentSigner,
   type PendingApproval,
   type Schedule,
   type SimulateParams,
@@ -57,6 +61,19 @@ export interface SwarmsClientOptions {
   /** Per-request timeout in ms (default 30s). */
   timeoutMs?: number;
 }
+
+export interface SpawnAgentPaidOptions {
+  /** Pays the 402 challenge; the SDK never holds wallet keys. */
+  signer: PaymentSigner;
+  /**
+   * How many times to resend the paid request, with the same proof, after a
+   * network error or a retryable 5xx (default 2). Resending a proof never
+   * pays twice: the server settles it at most once per idempotency key.
+   */
+  maxRetries?: number;
+}
+
+const PAID_RETRY_BACKOFF_MS = [250, 1000, 3000];
 
 export class SwarmsClient {
   private readonly baseUrl: string;
@@ -86,6 +103,45 @@ export class SwarmsClient {
       body: params,
       schema: spawnResponseSchema,
     });
+  }
+
+  /**
+   * Spawn a worker agent paid for over x402 (`POST /api/v1/spawn/paid`).
+   *
+   * Sends the request; on 402 hands the first payment requirement to the
+   * caller's `signer`, then repeats the request with the proof in `X-PAYMENT`
+   * and the same idempotency key. A key whose payment already settled returns
+   * the same job and receipt without asking the signer again. Any other
+   * refusal surfaces as a {@link SwarmsError}.
+   */
+  async spawnAgentPaid(params: SpawnAgentParams, options: SpawnAgentPaidOptions): Promise<PaidSpawnResponse> {
+    if (!params.idempotencyKey) throw new Error("idempotencyKey is required for a paid spawn");
+    if (!options?.signer) throw new Error("signer is required for a paid spawn");
+    const path = "/api/v1/spawn/paid";
+
+    const first = await this.call(path, { method: "POST", body: params });
+    if (first.res.ok) return paidSpawnResponseSchema.parse(first.json.data);
+    const accepts = first.res.status === 402 ? first.json.accepts : undefined;
+    if (!Array.isArray(accepts) || accepts.length === 0) throw this.toError(first);
+
+    const requirements = paymentRequirementsSchema.parse(accepts[0]);
+    const proof = await options.signer.sign(requirements);
+    if (typeof proof !== "string" || proof.length === 0) {
+      throw new Error("signer returned an empty payment proof");
+    }
+
+    const maxRetries = Math.max(0, Math.min(options.maxRetries ?? 2, PAID_RETRY_BACKOFF_MS.length));
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const paid = await this.call(path, { method: "POST", body: params, headers: { "x-payment": proof } });
+        if (paid.res.ok) return paidSpawnResponseSchema.parse(paid.json.data);
+        const error = this.toError(paid);
+        if (paid.res.status < 500 || !error.retryable || attempt >= maxRetries) throw error;
+      } catch (error) {
+        if (!(error instanceof SwarmsNetworkError) || attempt >= maxRetries) throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, PAID_RETRY_BACKOFF_MS[attempt]));
+    }
   }
 
   /**
@@ -408,19 +464,33 @@ export class SwarmsClient {
     path: string,
     opts: { method: string; body?: unknown; schema: z.ZodType<T> },
   ): Promise<T> {
+    const reply = await this.call(path, opts);
+    if (!reply.res.ok) throw this.toError(reply);
+    return opts.schema.parse(reply.json.data);
+  }
+
+  private async call(
+    path: string,
+    opts: { method: string; body?: unknown; headers?: Record<string, string> },
+  ): Promise<{ res: Response; json: Record<string, unknown> }> {
     const res = await this.send(`${this.baseUrl}${path}`, {
       method: opts.method,
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${this.apiKey}`,
+        ...opts.headers,
       },
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!res.ok) {
-      throw new SwarmsError(res.status, (json.error as SwarmsErrorShape) ?? { code: "UNKNOWN", message: "Request failed" });
-    }
-    return opts.schema.parse(json.data);
+    return { res, json };
+  }
+
+  private toError(reply: { res: Response; json: Record<string, unknown> }): SwarmsError {
+    return new SwarmsError(
+      reply.res.status,
+      (reply.json.error as SwarmsErrorShape) ?? { code: "UNKNOWN", message: "Request failed" },
+    );
   }
 
   private async send(url: string, init: RequestInit): Promise<Response> {

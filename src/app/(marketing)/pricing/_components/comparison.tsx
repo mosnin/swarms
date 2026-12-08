@@ -13,9 +13,9 @@ const COLUMNS = [
     sub: "metered agent labor",
     highlight: true,
     rows: [
-      "$0 — agents cost nothing between runs",
+      "$0: agents cost nothing between runs",
       "Per GPU-second ($0.02) + 20% fee",
-      "Hard ceiling — worker stopped at the cap",
+      "Hard ceiling: worker stopped at the cap",
       "Append-only ledger, receipt per run",
       "One API call",
     ],
@@ -49,11 +49,11 @@ const COLUMNS = [
     sub: "build it yourself",
     highlight: false,
     rows: [
-      "~$3.95/hr per H100 — working or not*",
+      "~$3.95/hr per H100, working or not*",
       "Per instance-hour, always",
       "Whatever you build (so: nothing, at first)",
       "Whatever you build",
-      "Queue, sandbox, ledger, budgets — months",
+      "Queue, sandbox, ledger, budgets: months",
     ],
   },
 ] as const;
@@ -69,7 +69,7 @@ export function Comparison() {
           Pay for work, not for waiting.
         </h2>
         <p className="mt-4 text-neutral-500">
-          Every other way to buy agent compute bills you for existence — standby fees, session
+          Every other way to buy agent compute bills you for existence: standby fees, session
           blocks, idle instances. Swarms bills for seconds worked, under a ceiling you set.
         </p>
       </Reveal>
@@ -129,7 +129,7 @@ export function Comparison() {
         <div className="mt-12 grid gap-3 sm:grid-cols-3">
           {[
             ["A six-thread diligence memo", "$3.61", "28 minutes, aggregated, with a bear case. An analyst-week costs four figures and arrives Friday."],
-            ["An overnight ops agent", "< $2/mo idle", "Wakes on alerts, files the morning report. Pays for seconds awake — sleeping is free."],
+            ["An overnight ops agent", "< $2/mo idle", "Wakes on alerts, files the morning report. Pays for seconds awake. Sleeping is free."],
             ["A 32-persona focus group", "≈ $9", "Every segment reacts to your pricing page before you ship it. A real panel costs thousands and takes weeks."],
           ].map(([title, price, body]) => (
             <div key={title as string} className="rounded-2xl border border-neutral-200 bg-white p-5">

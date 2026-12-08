@@ -17,9 +17,9 @@ import { CeilingVisual, FanOutVisual } from "@/app/(marketing)/_components/visua
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 
 export const metadata: Metadata = {
-  title: "Parallel swarms — Swarms",
+  title: "Parallel swarms | Swarms",
   description:
-    "Fan one request out to as many as 16 sandboxed workers — parallel or pipelined — and get back a single merged answer under one hard budget.",
+    "Fan one request out to as many as 16 sandboxed workers, parallel or pipelined, and get back a single merged answer under one hard budget.",
 };
 
 export default function SwarmsFeaturePage() {
@@ -37,10 +37,10 @@ export default function SwarmsFeaturePage() {
               <TitleEm accent="blue">Sixteen workers out.</TitleEm>
             </>
           }
-          lede="Split any decomposable job across up to 16 sandboxed workers — run them in parallel or as a pipeline — and get back one merged answer, streamed live, under one hard budget."
+          lede="Split any decomposable job across up to 16 sandboxed workers, run them in parallel or as a pipeline, and get back one merged answer, streamed live, under one hard budget."
         >
           <div className="mx-auto max-w-2xl">
-            <CodePane label="one call — a whole team">
+            <CodePane label="one call, a whole team">
               {`curl https://api.swarms.dev/api/v1/swarms \\
   -H "Authorization: Bearer $SWARMS_KEY" \\
   -d '{
@@ -58,7 +58,7 @@ export default function SwarmsFeaturePage() {
       </div>
 
       <BigStatement accentWords={["parallel", "budget", "merged"]}>
-        Serial is a habit, not a law. A job with eight independent parts does not need one worker for eight hours — it needs eight workers for one. Swarms makes the fan-out a single request: parallel workers, one shared budget, one merged answer, and your afternoon handed back.
+        Serial is a habit, not a law. A job with eight independent parts does not need one worker for eight hours. It needs eight workers for one. Swarms makes the fan-out a single request: parallel workers, one shared budget, one merged answer, and your afternoon handed back.
       </BigStatement>
 
       <section className="mx-auto max-w-6xl space-y-24 px-6 py-16 sm:space-y-32">
@@ -69,13 +69,13 @@ export default function SwarmsFeaturePage() {
           visual={<FanOutVisual accent="blue" />}
         >
           <p>
-            Some jobs shard cleanly — one worker per competitor, per file, per section. Others are
+            Some jobs shard cleanly: one worker per competitor, per file, per section. Others are
             assembly lines, where the edit needs the draft. Swarms runs both:{" "}
             <Em>up to 16 workers per run, fanned out in parallel or chained as a pipeline</Em>.
           </p>
           <p>
             Bigger shapes compose from the same parts. <Em>DAG workflows wire stages into arbitrary
-            graphs</Em>, and any run can be replayed later — same structure, same inputs, new
+            graphs</Em>, and any run can be replayed later: same structure, same inputs, new
             answer.
           </p>
         </SplitRow>
@@ -94,14 +94,14 @@ event: worker.completed   {"worker":7,"costUsd":0.22}
 event: aggregator.started
 event: swarm.completed    {"answer":"…","costUsd":1.74}
 
-# or register a webhook — signed, retried until
+# or register a webhook: signed, retried until
 # your endpoint acknowledges it`}
             </CodePane>
           }
         >
           <p>
-            Sixteen raw outputs are not an answer — they are homework. So an optional aggregator
-            worker gets every result and one job: <Em>merge it all into a single deliverable</Em> —
+            Sixteen raw outputs are not an answer. They are homework. So an optional aggregator
+            worker gets every result and one job: <Em>merge it all into a single deliverable</Em>,
             a memo, a table, a verdict.
           </p>
           <p>
@@ -118,7 +118,7 @@ event: swarm.completed    {"answer":"…","costUsd":1.74}
         >
           <p>
             The swarm shares a single hard ceiling, reserved before anything runs. If one worker
-            rabbit-holes, it is <Em>stopped at the line — the run degrades gracefully instead of
+            rabbit-holes, it is <Em>stopped at the line. The run degrades gracefully instead of
             the bill multiplying by sixteen</Em>.
           </p>
           <p>
@@ -129,7 +129,7 @@ event: swarm.completed    {"answer":"…","costUsd":1.74}
       </section>
 
       <Pull accent="blue" attribution="The mental model">
-        Stop thinking “a smarter agent.” Start thinking “a team — assembled per request, sized to
+        Stop thinking “a smarter agent.” Start thinking “a team, assembled per request, sized to
         the job, disbanded the moment the answer merges.”
       </Pull>
 
@@ -143,11 +143,11 @@ event: swarm.completed    {"answer":"…","costUsd":1.74}
             slowest worker, not the sum of all of them.
           </Point>
           <Point accent="blue" title="Pipelines without glue code">
-            Draft, edit, fact-check as sequential stages. The platform handles the handoffs — no
+            Draft, edit, fact-check as sequential stages. The platform handles the handoffs. No
             queue you maintain, no cron duct tape.
           </Point>
           <Point accent="blue" title="Runs you can replay">
-            The competitor teardown that worked in March runs again in April — same DAG, same
+            The competitor teardown that worked in March runs again in April: same DAG, same
             tasks, fresh data, one call.
           </Point>
           <Point accent="blue" title="A bill itemized per worker">

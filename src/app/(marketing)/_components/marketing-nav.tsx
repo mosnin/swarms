@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 
 import { FeatureIcon } from "@/app/(marketing)/_components/feature-icons";
+import { ChevronDown } from "@/components/jiggicons";
+import { PaidIcon } from "@/components/paid-icon";
 import { ACCENT, FEATURES, USE_CASES, type SitePage } from "@/app/(marketing)/_lib/site-map";
 
 type MenuKey = "features" | "use-cases" | null;
@@ -84,8 +86,19 @@ export function MarketingNav() {
             : "border-transparent bg-white/70 shadow-none"
         }`}
       >
-        <Link href="/" className="flex shrink-0 items-center rounded-full px-2.5 py-1" aria-label="Swarms — home">
-          <Image src="/logo.png" alt="Swarms" width={686} height={160} priority className="h-6 w-auto" />
+        <Link
+          href="/"
+          className="flex shrink-0 items-center rounded-full px-2.5 py-1"
+          aria-label="Swarms home"
+        >
+          <Image
+            src="/logo.png"
+            alt="Swarms"
+            width={686}
+            height={160}
+            priority
+            className="h-6 w-auto"
+          />
         </Link>
 
         {/* Desktop links */}
@@ -114,7 +127,9 @@ export function MarketingNav() {
               href={l.href}
               onMouseEnter={scheduleClose}
               className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                isActive(l.href) ? "bg-neutral-100 text-neutral-950" : "text-neutral-500 hover:bg-neutral-100/70 hover:text-neutral-950"
+                isActive(l.href)
+                  ? "bg-neutral-100 text-neutral-950"
+                  : "text-neutral-500 hover:bg-neutral-100/70 hover:text-neutral-950"
               }`}
             >
               {l.label}
@@ -135,7 +150,10 @@ export function MarketingNav() {
             className="group rounded-full bg-neutral-950 px-4 py-1.5 text-sm font-medium text-white shadow-sm transition-transform active:scale-[0.97]"
           >
             Get started
-            <span className="ml-1 inline-block transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden>
+            <span
+              className="ml-1 inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden
+            >
               →
             </span>
           </Link>
@@ -145,12 +163,10 @@ export function MarketingNav() {
         <button
           type="button"
           onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle menu"
-          className="grid h-9 w-9 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 active:scale-95 md:hidden"
+          aria-expanded={mobileOpen}
+          className="h-9 rounded-full px-3 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 md:hidden"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
-            {mobileOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
+          {mobileOpen ? "Close" : "Menu"}
         </button>
       </nav>
 
@@ -173,20 +189,40 @@ export function MarketingNav() {
                 {menu === "features" ? (
                   <>
                     <p className="text-xs text-neutral-500">
-                      <span className="mr-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700">New</span>
-                      Hosted agents — deploy a persistent Hermes agent in one click.
+                      <span className="mr-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700">
+                        New
+                      </span>
+                      Hosted agents: deploy a persistent Hermes agent in one click.
                     </p>
-                    <Link href="/features/hosted-agents" className="group whitespace-nowrap text-xs font-medium text-neutral-950">
+                    <Link
+                      href="/features/hosted-agents"
+                      className="group whitespace-nowrap text-xs font-medium text-neutral-950"
+                    >
                       See how
-                      <span className="ml-1 inline-block transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden>→</span>
+                      <span
+                        className="ml-1 inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+                        aria-hidden
+                      >
+                        →
+                      </span>
                     </Link>
                   </>
                 ) : (
                   <>
-                    <p className="text-xs text-neutral-500">Not sure where to start? Spawn one agent from the docs in five minutes.</p>
-                    <Link href="/docs" className="group whitespace-nowrap text-xs font-medium text-neutral-950">
+                    <p className="text-xs text-neutral-500">
+                      Not sure where to start? Spawn one agent from the docs in five minutes.
+                    </p>
+                    <Link
+                      href="/docs"
+                      className="group whitespace-nowrap text-xs font-medium text-neutral-950"
+                    >
                       Quickstart
-                      <span className="ml-1 inline-block transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden>→</span>
+                      <span
+                        className="ml-1 inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+                        aria-hidden
+                      >
+                        →
+                      </span>
                     </Link>
                   </>
                 )}
@@ -206,8 +242,16 @@ export function MarketingNav() {
             transition={{ duration: 0.2 }}
             className="mx-auto mt-2 max-h-[75vh] max-w-5xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white/95 p-2 shadow-lg backdrop-blur-xl md:hidden"
           >
-            <MobileSection title="Features" pages={FEATURES} onNavigate={() => setMobileOpen(false)} />
-            <MobileSection title="Use cases" pages={USE_CASES} onNavigate={() => setMobileOpen(false)} />
+            <MobileSection
+              title="Features"
+              pages={FEATURES}
+              onNavigate={() => setMobileOpen(false)}
+            />
+            <MobileSection
+              title="Use cases"
+              pages={USE_CASES}
+              onNavigate={() => setMobileOpen(false)}
+            />
             {[
               { href: "/pricing", label: "Pricing" },
               { href: "/docs", label: "Docs" },
@@ -218,7 +262,9 @@ export function MarketingNav() {
                 href={l.href}
                 onClick={() => setMobileOpen(false)}
                 className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive(l.href) ? "bg-neutral-100 text-neutral-950" : "text-neutral-600 hover:bg-neutral-100"
+                  isActive(l.href)
+                    ? "bg-neutral-100 text-neutral-950"
+                    : "text-neutral-600 hover:bg-neutral-100"
                 }`}
               >
                 {l.label}
@@ -267,21 +313,16 @@ function MenuButton({
       onClick={onClick}
       aria-expanded={open}
       className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-        open || active ? "bg-neutral-100 text-neutral-950" : "text-neutral-500 hover:bg-neutral-100/70 hover:text-neutral-950"
+        open || active
+          ? "bg-neutral-100 text-neutral-950"
+          : "text-neutral-500 hover:bg-neutral-100/70 hover:text-neutral-950"
       }`}
     >
       {label}
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
+      <PaidIcon
+        icon={ChevronDown}
         className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        aria-hidden
-      >
-        <path d="m6 9 6 6 6-6" />
-      </svg>
+      />
     </button>
   );
 }
@@ -317,7 +358,9 @@ function MegaPanel({ pages }: { pages: SitePage[] }) {
                     →
                   </span>
                 </span>
-                <span className="mt-0.5 block text-[13px] leading-snug text-neutral-500">{page.tagline}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-neutral-500">
+                  {page.tagline}
+                </span>
               </span>
             </Link>
           </motion.div>
@@ -346,17 +389,10 @@ function MobileSection({
         className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
       >
         {title}
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
+        <PaidIcon
+          icon={ChevronDown}
           className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-          aria-hidden
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -376,7 +412,9 @@ function MobileSection({
                   onClick={onNavigate}
                   className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-neutral-600 hover:bg-neutral-100"
                 >
-                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${accent.bg} ${accent.text}`}>
+                  <span
+                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${accent.bg} ${accent.text}`}
+                  >
                     <FeatureIcon slug={page.slug} className="h-3.5 w-3.5" />
                   </span>
                   {page.name}
