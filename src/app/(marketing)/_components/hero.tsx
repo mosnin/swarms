@@ -4,7 +4,6 @@ import { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 
-import { ArrowRight } from "@/components/jiggicons";
 import { Aurora } from "@/app/(marketing)/_components/aurora";
 import { LiveConsole } from "@/app/(marketing)/_components/live-console";
 import { Magnetic } from "@/app/(marketing)/_components/magnetic";
@@ -85,7 +84,7 @@ export function Hero() {
           className="mt-7 max-w-xl text-pretty text-lg leading-relaxed text-neutral-500"
         >
           Your agent spawns a fleet of sandboxed workers, simulates its ICP, schedules the boring
-          parts, and grades its own output — billed to the GPU-second, under a budget it can never
+          parts, and grades its own output, billed to the GPU-second, under a budget it can never
           exceed.
         </motion.p>
 
@@ -101,7 +100,6 @@ export function Hero() {
               className="group inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 text-sm font-medium text-white shadow-[0_1px_1px_rgb(0_0_0/0.1),0_12px_24px_-8px_rgb(0_0_0/0.35)] transition-transform active:scale-[0.97]"
             >
               Get started free
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </Magnetic>
           <Magnetic>

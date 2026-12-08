@@ -1,23 +1,24 @@
 import type { JiggiconComponent } from "jiggicons-react";
 
 import {
+  Bell,
+  Book,
   Bot,
   Clock,
-  Code,
-  Database,
-  DocumentText,
-  Gauge,
-  ArrowTrending,
-  Network,
-  PeopleTeam,
+  Emoji,
+  Laptop,
+  Lock,
+  Megaphone,
+  Money,
+  PuzzlePiece,
+  Receipt,
   Rocket,
-  Search,
-  ShieldCheckmark,
 } from "@/components/jiggicons";
 
 /**
  * Icons for features and use cases, keyed by site-map slug so the mega menu,
- * feature pages, and footers all pull the same Jiggicon.
+ * feature pages, and footers all pull the same Jiggicon. Every one is from the
+ * free set, so a build without a licence key draws the real icon, never a box.
  */
 export function FeatureIcon({ slug, className }: { slug: string; className?: string }) {
   const Glyph = ICONS[slug] ?? ICONS.spawn!;
@@ -26,16 +27,16 @@ export function FeatureIcon({ slug, className }: { slug: string; className?: str
 
 const ICONS: Record<string, JiggiconComponent> = {
   spawn: Rocket,
-  swarms: Network,
+  swarms: PuzzlePiece,
   "hosted-agents": Bot,
-  budgets: Gauge,
-  governance: ShieldCheckmark,
+  budgets: Money,
+  governance: Lock,
   automation: Clock,
   // Use cases.
-  research: Search,
-  content: DocumentText,
-  data: Database,
-  engineering: Code,
-  simulations: PeopleTeam,
-  operations: ArrowTrending,
+  research: Book,
+  content: Megaphone,
+  data: Receipt,
+  engineering: Laptop,
+  simulations: Emoji,
+  operations: Bell,
 };

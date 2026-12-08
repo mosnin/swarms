@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 
-import { ChevronDown, Dismiss, Navigation } from "@/components/jiggicons";
 import { FeatureIcon } from "@/app/(marketing)/_components/feature-icons";
 import { ACCENT, FEATURES, USE_CASES, type SitePage } from "@/app/(marketing)/_lib/site-map";
 
@@ -88,7 +87,7 @@ export function MarketingNav() {
         <Link
           href="/"
           className="flex shrink-0 items-center rounded-full px-2.5 py-1"
-          aria-label="Swarms — home"
+          aria-label="Swarms home"
         >
           <Image
             src="/logo.png"
@@ -162,10 +161,10 @@ export function MarketingNav() {
         <button
           type="button"
           onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle menu"
-          className="grid h-9 w-9 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 active:scale-95 md:hidden"
+          aria-expanded={mobileOpen}
+          className="h-9 rounded-full px-3 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 md:hidden"
         >
-          {mobileOpen ? <Dismiss className="h-5 w-5" /> : <Navigation className="h-5 w-5" />}
+          {mobileOpen ? "Close" : "Menu"}
         </button>
       </nav>
 
@@ -191,7 +190,7 @@ export function MarketingNav() {
                       <span className="mr-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700">
                         New
                       </span>
-                      Hosted agents — deploy a persistent Hermes agent in one click.
+                      Hosted agents: deploy a persistent Hermes agent in one click.
                     </p>
                     <Link
                       href="/features/hosted-agents"
@@ -318,9 +317,6 @@ function MenuButton({
       }`}
     >
       {label}
-      <ChevronDown
-        className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-      />
     </button>
   );
 }
@@ -387,9 +383,6 @@ function MobileSection({
         className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
       >
         {title}
-        <ChevronDown
-          className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        />
       </button>
       <AnimatePresence initial={false}>
         {open && (

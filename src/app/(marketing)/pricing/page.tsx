@@ -1,16 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { Checkmark } from "@/components/jiggicons";
 import { Aurora } from "@/app/(marketing)/_components/aurora";
 import { CtaBand } from "@/app/(marketing)/_components/cta-band";
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 import { Comparison } from "@/app/(marketing)/pricing/_components/comparison";
 import { CostCalculator } from "@/app/(marketing)/pricing/_components/cost-calculator";
 
-export const metadata: Metadata = { title: "Pricing — Swarms" };
-
-const check = <Checkmark className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" animate="none" />;
+export const metadata: Metadata = { title: "Pricing | Swarms" };
 
 const TIERS = [
   {
@@ -72,7 +69,7 @@ export default function PricingPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-neutral-500">
             You rent GPU by the second and pay for exactly what your agents use. A budget is a hard
-            ceiling — you can never be surprised by the bill.
+            ceiling. You can never be surprised by the bill.
           </p>
         </Reveal>
       </section>
@@ -122,9 +119,8 @@ export default function PricingPage() {
               </Link>
               <ul className="mt-6 space-y-2.5">
                 {t.features.map((f) => (
-                  <li key={f} className="flex gap-2.5 text-sm text-neutral-500">
-                    {check}
-                    <span>{f}</span>
+                  <li key={f} className="text-sm text-neutral-500">
+                    {f}
                   </li>
                 ))}
               </ul>

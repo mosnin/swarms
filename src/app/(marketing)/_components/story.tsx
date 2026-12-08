@@ -17,13 +17,11 @@
  * page, prose is light-weight neutral-600 with medium neutral-950 emphasis.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useInView, useMotionValueEvent, useScroll } from "motion/react";
-import type { JiggiconHandle } from "jiggicons-react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
 
 import { Reveal } from "@/app/(marketing)/_components/reveal";
-import { Checkmark } from "@/components/jiggicons";
 import { ACCENT, type Accent } from "@/app/(marketing)/_lib/site-map";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -330,9 +328,8 @@ export function Em({ children }: { children: React.ReactNode }) {
   return <span className="font-medium text-neutral-950">{children}</span>;
 }
 
-/** A checked point in a benefits list; the check plays once as it scrolls into view. */
+/** A point in a benefits list: a heavy title over its explanation. */
 export function Point({
-  accent,
   title,
   children,
 }: {
@@ -340,22 +337,10 @@ export function Point({
   title: string;
   children: React.ReactNode;
 }) {
-  const a = ACCENT[accent];
-  const row = useRef<HTMLDivElement | null>(null);
-  const check = useRef<JiggiconHandle | null>(null);
-  const inView = useInView(row, { once: true, margin: "-15% 0px" });
-  useEffect(() => {
-    if (inView) check.current?.play();
-  }, [inView]);
   return (
-    <div ref={row} className="group">
-      <div className="flex items-center gap-2.5">
-        <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${a.bg} ${a.text}`}>
-          <Checkmark ref={check} className="h-2.5 w-2.5" animate="none" />
-        </span>
-        <p className="text-[15px] font-medium text-neutral-950">{title}</p>
-      </div>
-      <p className="mt-1.5 pl-[30px] text-[15px] leading-relaxed text-neutral-500">{children}</p>
+    <div>
+      <p className="text-[15px] font-medium text-neutral-950">{title}</p>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-500">{children}</p>
     </div>
   );
 }
