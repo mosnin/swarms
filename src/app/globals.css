@@ -252,8 +252,10 @@
 }
 
 /* Motion kit token mapping. The closing line's gradient sweep (reveal-06) runs
-   through the site's violet and blue and settles on the line's own colour. */
-[data-reveal-06] {
+   through the site's violet and blue and settles on the line's own colour.
+   :root lifts it above reveal-06.css, which loads later with the spec's own
+   defaults at the same specificity. */
+:root [data-reveal-06] {
   --reveal-resting-color: theme("colors.neutral.950");
   --reveal-color-1: theme("colors.violet.300");
   --reveal-color-2: theme("colors.violet.500");
