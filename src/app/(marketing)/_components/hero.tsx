@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 
+import { ArrowRight } from "@/components/jiggicons";
 import { Aurora } from "@/app/(marketing)/_components/aurora";
 import { LiveConsole } from "@/app/(marketing)/_components/live-console";
 import { Magnetic } from "@/app/(marketing)/_components/magnetic";
@@ -43,7 +44,10 @@ export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
   // Parallax: the aurora falls behind at half speed as the hero scrolls out,
   // giving the section depth for the price of one composited transform.
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
   const auroraY = useTransform(scrollYProgress, [0, 1], [0, 120]);
 
   return (
@@ -81,8 +85,9 @@ export function Hero() {
           transition={{ duration: 0.65, delay: 0.45, ease: EASE }}
           className="mt-7 max-w-xl text-pretty text-lg leading-relaxed text-neutral-500"
         >
-          Your agent spawns a fleet of sandboxed workers, simulates its ICP, schedules the boring parts,
-          and grades its own output — billed to the GPU-second, under a budget it can never exceed.
+          Your agent spawns a fleet of sandboxed workers, simulates its ICP, schedules the boring
+          parts, and grades its own output — billed to the GPU-second, under a budget it can never
+          exceed.
         </motion.p>
 
         <motion.div
@@ -97,9 +102,7 @@ export function Hero() {
               className="group inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 text-sm font-medium text-white shadow-[0_1px_1px_rgb(0_0_0/0.1),0_12px_24px_-8px_rgb(0_0_0/0.35)] transition-transform active:scale-[0.97]"
             >
               Get started free
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 transition-transform group-hover:translate-x-0.5">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </Magnetic>
           <Magnetic>

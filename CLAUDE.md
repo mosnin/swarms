@@ -20,6 +20,9 @@ Capability Cloud*). Read the design docs before changing anything:
 - **Never execute arbitrary untrusted code inside a Next.js request handler.**
   Use the `SandboxRuntime` port — including in local dev.
 - **No hardcoded secrets.** Config is Zod-validated at boot and fails fast.
+- **Icons are Jiggicons** (`jiggicons.icons.json`, built by `scripts/sync-jiggicons.mjs`;
+  the output folder is gitignored because the paid drawings may never be committed here).
+  No other icon library, and no sparkle or lightning icons or emoji.
 - **No toy placeholder architecture** unless explicitly marked `// LOCAL DEV ADAPTER`.
 
 ## Data & money rules

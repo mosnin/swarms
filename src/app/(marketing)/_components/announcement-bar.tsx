@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 
+import { Dismiss } from "@/components/jiggicons";
+
 const STORAGE_KEY = "swarms:announce:hosted-agents";
 const ROTATE_MS = 6000;
 
@@ -112,9 +114,7 @@ export function AnnouncementBar() {
                 aria-label="Dismiss announcement"
                 className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-neutral-400 transition-colors hover:bg-white/70 hover:text-neutral-700"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3 w-3" aria-hidden>
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
+                <Dismiss className="h-3 w-3" />
               </button>
             </div>
           </div>

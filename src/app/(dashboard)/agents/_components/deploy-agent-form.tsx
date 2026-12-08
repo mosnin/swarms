@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { Add, Dismiss } from "@/components/jiggicons";
+
 const TEMPLATES = [
   {
     key: "hermes",
     name: "Hermes agent",
-    description: "General-purpose persistent assistant in the Hermes style: remembers context, handles messages, runs on a heartbeat.",
+    description:
+      "General-purpose persistent assistant in the Hermes style: remembers context, handles messages, runs on a heartbeat.",
     model: "nousresearch/hermes-4-70b",
     instructions:
       "You are a capable, persistent assistant. Keep replies concise and actionable. Use your memory of prior exchanges to stay consistent.",
@@ -83,9 +86,7 @@ export function DeployAgentForm() {
         onClick={() => setOpen(true)}
         className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden>
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <Add className="h-4 w-4" />
         Deploy an agent
       </button>
     );
@@ -101,9 +102,7 @@ export function DeployAgentForm() {
           aria-label="Close"
           className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden>
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          <Dismiss className="h-4 w-4" />
         </button>
       </div>
 
@@ -173,8 +172,8 @@ export function DeployAgentForm() {
       </div>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        Each wake is a normal metered run: policy-checked, reserved against your balance, and hard-capped
-        at the per-wake budget. Pause or terminate anytime.
+        Each wake is a normal metered run: policy-checked, reserved against your balance, and
+        hard-capped at the per-wake budget. Pause or terminate anytime.
       </p>
 
       {error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}

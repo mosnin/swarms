@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
+import { Checkmark } from "@/components/jiggicons";
 import { Aurora } from "@/app/(marketing)/_components/aurora";
 import { CtaBand } from "@/app/(marketing)/_components/cta-band";
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
@@ -9,11 +10,7 @@ import { CostCalculator } from "@/app/(marketing)/pricing/_components/cost-calcu
 
 export const metadata: Metadata = { title: "Pricing — Swarms" };
 
-const check = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" aria-hidden>
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
+const check = <Checkmark className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" animate="none" />;
 
 const TIERS = [
   {
@@ -87,7 +84,10 @@ export default function PricingPage() {
       </section>
 
       <section className="px-6 py-20">
-        <RevealGroup className="mx-auto grid max-w-5xl items-start gap-5 md:grid-cols-3" stagger={0.1}>
+        <RevealGroup
+          className="mx-auto grid max-w-5xl items-start gap-5 md:grid-cols-3"
+          stagger={0.1}
+        >
           {TIERS.map((t) => (
             <div
               key={t.name}
@@ -138,8 +138,11 @@ export default function PricingPage() {
       <Reveal className="mx-auto max-w-2xl px-6 pb-24 text-center">
         <p className="text-sm text-neutral-400">
           GPU-seconds are billed in integer minor units with an append-only ledger and exactly-once
-          charging. Set a <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13px] text-neutral-600">budgetUsd</code> on
-          any run and the platform physically cannot exceed it.
+          charging. Set a{" "}
+          <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13px] text-neutral-600">
+            budgetUsd
+          </code>{" "}
+          on any run and the platform physically cannot exceed it.
         </p>
       </Reveal>
 

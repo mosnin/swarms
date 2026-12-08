@@ -5,52 +5,64 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import {
+  Add,
+  Bot,
+  ChevronLeft,
+  Clock,
+  Dashboard,
+  DataBarVertical,
+  Dismiss,
+  DocumentText,
+  Folder,
+  Key,
+  List,
+  Navigation,
+  Network,
+  Payment,
+  People,
+  PeopleTeam,
+  PlugConnected,
+  Shield,
+  ShieldCheckmark,
+  Star,
+  Wallet,
+} from "@/components/jiggicons";
+import type { JiggiconComponent } from "jiggicons-react";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
-/* Inline icons (18px, stroke = currentColor) — CSP-safe, no icon CDN. */
+/* Icons: Jiggicons at 18px in currentColor; solid marks the active row. */
 /* ------------------------------------------------------------------ */
-type IconProps = { className?: string };
-const Svg = ({ children, className }: IconProps & { children: React.ReactNode }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={cn("h-[18px] w-[18px] shrink-0", className)}
-    aria-hidden
-  >
-    {children}
-  </svg>
-);
+type IconProps = { className?: string; variant?: "outline" | "solid" };
+const icon = (Glyph: JiggiconComponent) =>
+  function NavIcon({ className, variant }: IconProps) {
+    return <Glyph variant={variant} className={cn("h-[18px] w-[18px] shrink-0", className)} />;
+  };
 
 const Icons = {
-  overview: (p: IconProps) => (
-    <Svg {...p}><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></Svg>
-  ),
-  spawn: (p: IconProps) => (<Svg {...p}><path d="M12 5v14M5 12h14" /></Svg>),
-  hostedAgents: (p: IconProps) => (<Svg {...p}><circle cx="12" cy="9" r="3.2" /><path d="M12 12.2V15M7 20a5 5 0 0 1 10 0" /><path d="M4.5 9a7.5 7.5 0 0 1 15 0" /></Svg>),
-  jobs: (p: IconProps) => (<Svg {...p}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r="1.1" /><circle cx="3.5" cy="12" r="1.1" /><circle cx="3.5" cy="18" r="1.1" /></Svg>),
-  swarms: (p: IconProps) => (<Svg {...p}><circle cx="12" cy="5" r="2.1" /><circle cx="5" cy="18" r="2.1" /><circle cx="19" cy="18" r="2.1" /><path d="M12 7.1 6.4 15.9M12 7.1l5.6 8.8M7.2 18h9.6" /></Svg>),
-  approvals: (p: IconProps) => (<Svg {...p}><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" /><path d="M9 11.5l2 2 4-4" /></Svg>),
-  connectors: (p: IconProps) => (<Svg {...p}><path d="M6 9V6a3 3 0 0 1 6 0v3M9 15v3a3 3 0 0 0 6 0v-3" /><rect x="4" y="9" width="10" height="6" rx="1.5" /><path d="M14 12h4" /></Svg>),
-  usage: (p: IconProps) => (<Svg {...p}><path d="M4 20V4M4 20h16" /><path d="M8 16v-3M12 16v-6M16 16v-9" /></Svg>),
-  payments: (p: IconProps) => (<Svg {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3 10h18" /></Svg>),
-  audit: (p: IconProps) => (<Svg {...p}><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" /><path d="M14 3v5h5M8 13h8M8 17h5" /></Svg>),
-  budgets: (p: IconProps) => (<Svg {...p}><path d="M3 7h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /><path d="M3 7V6a2 2 0 0 1 2-2h11" /><circle cx="16.5" cy="12.5" r="1.2" /></Svg>),
-  policies: (p: IconProps) => (<Svg {...p}><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" /></Svg>),
-  keys: (p: IconProps) => (<Svg {...p}><circle cx="8" cy="8" r="3.4" /><path d="M10.4 10.4 20 20M16 16l2-2M13.5 13.5l2-2" /></Svg>),
-  members: (p: IconProps) => (<Svg {...p}><circle cx="9" cy="8" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><path d="M16 6.2a3 3 0 0 1 0 5.6M17.5 19a5.5 5.5 0 0 0-2-4.3" /></Svg>),
-  simulations: (p: IconProps) => (<Svg {...p}><circle cx="7" cy="7" r="2.4" /><circle cx="17" cy="7" r="2.4" /><circle cx="12" cy="17" r="2.4" /><path d="M9.4 7h5.2M8 9.2l2.8 5.4M16 9.2l-2.8 5.4" /></Svg>),
-  schedules: (p: IconProps) => (<Svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></Svg>),
-  evaluations: (p: IconProps) => (<Svg {...p}><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 8.7l5.4-.8L12 3Z" /></Svg>),
-  artifacts: (p: IconProps) => (<Svg {...p}><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" /></Svg>),
-  plus: (p: IconProps) => (<Svg {...p}><path d="M12 5v14M5 12h14" /></Svg>),
-  menu: (p: IconProps) => (<Svg {...p}><path d="M4 6h16M4 12h16M4 18h16" /></Svg>),
-  close: (p: IconProps) => (<Svg {...p}><path d="M6 6l12 12M18 6 6 18" /></Svg>),
-  chevron: (p: IconProps) => (<Svg {...p}><path d="M15 6l-6 6 6 6" /></Svg>),
+  overview: icon(Dashboard),
+  spawn: icon(Add),
+  hostedAgents: icon(Bot),
+  jobs: icon(List),
+  swarms: icon(Network),
+  approvals: icon(ShieldCheckmark),
+  connectors: icon(PlugConnected),
+  usage: icon(DataBarVertical),
+  payments: icon(Payment),
+  audit: icon(DocumentText),
+  budgets: icon(Wallet),
+  policies: icon(Shield),
+  keys: icon(Key),
+  members: icon(People),
+  simulations: icon(PeopleTeam),
+  schedules: icon(Clock),
+  evaluations: icon(Star),
+  artifacts: icon(Folder),
+  plus: icon(Add),
+  menu: icon(Navigation),
+  close: icon(Dismiss),
+  chevron: icon(ChevronLeft),
 };
 
 type NavItem = { href: string; label: string; icon: (p: IconProps) => React.ReactNode };
@@ -200,7 +212,12 @@ export function Sidebar() {
               railHidden && "lg:absolute lg:left-1/2 lg:top-14 lg:-translate-x-1/2",
             )}
           >
-            <Icons.chevron className={cn("h-4 w-4 transition-transform duration-200", railHidden && "rotate-180")} />
+            <Icons.chevron
+              className={cn(
+                "h-4 w-4 transition-transform duration-200",
+                railHidden && "rotate-180",
+              )}
+            />
           </button>
         </div>
 
@@ -233,7 +250,12 @@ export function Sidebar() {
                 </span>
               </div>
 
-              <ul className={cn("mt-0.5 space-y-0.5", group.tree && !railHidden && "lg:relative lg:ml-3 lg:border-l lg:pl-2")}>
+              <ul
+                className={cn(
+                  "mt-0.5 space-y-0.5",
+                  group.tree && !railHidden && "lg:relative lg:ml-3 lg:border-l lg:pl-2",
+                )}
+              >
                 {group.items.map((item) => {
                   const active = mounted && isActive(item.href);
                   return (
@@ -251,9 +273,17 @@ export function Sidebar() {
                         )}
                       >
                         <span className="transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none">
-                          {item.icon({ className: cn("h-[17px] w-[17px]", active ? "text-foreground" : "text-muted-foreground") })}
+                          {item.icon({
+                            className: cn(
+                              "h-[17px] w-[17px]",
+                              active ? "text-foreground" : "text-muted-foreground",
+                            ),
+                            variant: active ? "solid" : "outline",
+                          })}
                         </span>
-                        <span className={cn("truncate", railHidden && "lg:hidden")}>{item.label}</span>
+                        <span className={cn("truncate", railHidden && "lg:hidden")}>
+                          {item.label}
+                        </span>
                       </Link>
                     </li>
                   );
@@ -269,5 +299,14 @@ export function Sidebar() {
 
 /** The swarm brand mark (dispersing-hexagons icon). */
 function Brand() {
-  return <Image src="/logo-mark.png" alt="" width={512} height={512} className="-my-1 h-8 w-8 shrink-0" priority />;
+  return (
+    <Image
+      src="/logo-mark.png"
+      alt=""
+      width={512}
+      height={512}
+      className="-my-1 h-8 w-8 shrink-0"
+      priority
+    />
+  );
 }

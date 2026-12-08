@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { Search } from "@/components/jiggicons";
 import { cn } from "@/lib/utils";
 
 interface Command {
@@ -14,7 +15,12 @@ interface Command {
 
 const COMMANDS: Command[] = [
   { label: "Spawn an agent", href: "/spawn", group: "Actions", keywords: "new run task worker" },
-  { label: "Deploy a hosted agent", href: "/agents", group: "Actions", keywords: "hermes persistent new" },
+  {
+    label: "Deploy a hosted agent",
+    href: "/agents",
+    group: "Actions",
+    keywords: "hermes persistent new",
+  },
   { label: "Overview", href: "/dashboard", group: "Workspace" },
   { label: "Hosted agents", href: "/agents", group: "Workspace", keywords: "hermes persistent" },
   { label: "Agent runs", href: "/jobs", group: "Workspace", keywords: "jobs history" },
@@ -24,13 +30,23 @@ const COMMANDS: Command[] = [
   { label: "Approvals", href: "/approvals", group: "Operate", keywords: "pending review" },
   { label: "Evaluations", href: "/evaluations", group: "Operate", keywords: "judge scoring" },
   { label: "Artifacts", href: "/artifacts", group: "Operate", keywords: "files outputs" },
-  { label: "Connectors", href: "/connectors", group: "Operate", keywords: "mcp tools integrations" },
+  {
+    label: "Connectors",
+    href: "/connectors",
+    group: "Operate",
+    keywords: "mcp tools integrations",
+  },
   { label: "Usage & spend", href: "/usage", group: "Operate", keywords: "costs analytics billing" },
   { label: "Payments", href: "/payments", group: "Operate", keywords: "x402 receipts wallet" },
   { label: "Audit", href: "/audit", group: "Operate", keywords: "log trail events" },
   { label: "Budgets", href: "/settings/budgets", group: "Settings", keywords: "limits ceiling" },
   { label: "Policies", href: "/settings/policies", group: "Settings", keywords: "rules approval" },
-  { label: "API Keys", href: "/settings/api-keys", group: "Settings", keywords: "credentials tokens" },
+  {
+    label: "API Keys",
+    href: "/settings/api-keys",
+    group: "Settings",
+    keywords: "credentials tokens",
+  },
   { label: "Members", href: "/settings/members", group: "Settings", keywords: "team roles users" },
 ];
 
@@ -126,10 +142,7 @@ export function CommandPalette() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b px-4">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden>
-            <circle cx="11" cy="11" r="7" />
-            <path d="m21 21-4.3-4.3" strokeLinecap="round" />
-          </svg>
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" animate="none" />
           <input
             ref={inputRef}
             value={query}
@@ -150,7 +163,9 @@ export function CommandPalette() {
             placeholder="Where to?"
             className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">esc</kbd>
+          <kbd className="rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            esc
+          </kbd>
         </div>
 
         <div className="max-h-[50vh] overflow-y-auto p-2" role="listbox">
@@ -180,7 +195,9 @@ export function CommandPalette() {
                 >
                   {cmd.label}
                   {i === active && (
-                    <kbd className="rounded-md border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">↵</kbd>
+                    <kbd className="rounded-md border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      ↵
+                    </kbd>
                   )}
                 </button>
               </div>

@@ -32,6 +32,15 @@ const APPEND_ONLY_MUTATIONS = [
   new RegExp(`\\b(UPDATE|DELETE\\s+FROM)\\s+"?(${APPEND_ONLY_SQL.join("|")})\\b`, "gi"),
 ];
 
+// Icon libraries other than Jiggicons, and the banned sparkle and lightning
+// names and emoji (the emoji are built from code points so this file passes).
+const ICON_LIBRARIES =
+  /^(lucide(-react(-native)?)?|lucide-static|@tabler\/icons(-[a-z]+)?|@phosphor-icons\/[a-z-]+|react-icons(\/.*)?|@heroicons\/.+|@hugeicons\/.+|hugeicons-react|@radix-ui\/react-icons|@expo\/vector-icons(\/.*)?|@keyline-icons\/.+|@remixicon\/.+|remixicon)$/;
+const BANNED_ICON = /sparkle|magic|wand|lightning|zap|flash|thunder|bolt/i;
+const BANNED_EMOJI = [0x2728, 0x26a1, 0x1fa84, 0x1f31f, 0x1f4ab].map((c) =>
+  String.fromCodePoint(c),
+);
+
 const config = {
   rules: [
     {
@@ -135,6 +144,56 @@ const config = {
       files: ["apps/worker/**/*.ts", "src/worker/**/*.ts"],
       imports: [/^next(\/.*)?$/],
       message: "the worker is a plain Node process; keep Next.js out of it",
+    },
+    {
+      id: "icons-are-jiggicons",
+      doc: 'CLAUDE.md, Engineering rules: "Icons are Jiggicons ... No other icon library, and no sparkle or lightning icons or emoji."',
+      files: [
+        "src/**/*.{ts,tsx,js,jsx,css}",
+        "apps/**/*.{ts,tsx}",
+        "packages/**/*.{ts,tsx}",
+        "package.json",
+        "jiggicons.icons.json",
+      ],
+      exclude: ["src/components/jiggicons/**"],
+      imports: [ICON_LIBRARIES],
+      check: (file, { source, lineOf }) => {
+        const text = source(file);
+        const hits = [];
+        if (file === "package.json") {
+          const pkg = JSON.parse(text);
+          for (const d of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }))
+            if (ICON_LIBRARIES.test(d))
+              hits.push({ line: 1, message: `dependency ${d}: icons are Jiggicons` });
+          return hits;
+        }
+        if (file === "jiggicons.icons.json") {
+          for (const id of JSON.parse(text).icons)
+            if (BANNED_ICON.test(id))
+              hits.push({ line: 1, message: `${id}: sparkle and lightning icons are banned` });
+          return hits;
+        }
+        for (const m of text.matchAll(
+          /(?:import|export)\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']([^"']*jiggicons[^"']*)["']/g,
+        ))
+          for (const name of m[1].split(/[\s,]+/).filter((n) => n && n !== "as" && n !== "type"))
+            if (BANNED_ICON.test(name))
+              hits.push({
+                line: lineOf(text, m.index),
+                message: `${name}: sparkle and lightning icons are banned`,
+              });
+        for (const m of text.matchAll(/["']([^"']*jiggicons[^"']*)["']/g))
+          if (BANNED_ICON.test(m[1]))
+            hits.push({
+              line: lineOf(text, m.index),
+              message: `${m[1]}: sparkle and lightning icons are banned`,
+            });
+        for (const e of BANNED_EMOJI)
+          for (let i = text.indexOf(e); i !== -1; i = text.indexOf(e, i + 1))
+            hits.push({ line: lineOf(text, i), message: "sparkle and lightning emoji are banned" });
+        return hits;
+      },
+      message: "icons are Jiggicons (src/components/jiggicons, built from jiggicons.icons.json)",
     },
     {
       id: "config-through-env-module",

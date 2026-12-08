@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 
+import { Building, People, Play, Shield } from "@/components/jiggicons";
 import { Card, CardBody } from "@/components/ui/card";
 import { StatTile } from "@/components/ui/stat-tile";
 import { format } from "@/lib/money";
@@ -31,12 +32,6 @@ const STATUS_TONE: Record<string, string> = {
   cancelled: "bg-slate-300",
 };
 
-const g = (d: string) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden>
-    <path d={d} />
-  </svg>
-);
-
 export default async function AdminOverviewPage() {
   const admin = await currentPlatformAdmin();
   const overview = await getPlatformOverview();
@@ -62,26 +57,26 @@ export default async function AdminOverviewPage() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile
-          icon={g("M3 21v-3.5A3.5 3.5 0 0 1 6.5 14h3A3.5 3.5 0 0 1 13 17.5V21M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 21v-2.5a2.5 2.5 0 0 1 2.5-2.5h0a2.5 2.5 0 0 1 2.5 2.5V21M18 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z")}
+          icon={<Building className="h-4 w-4" animate="none" />}
           tone="violet"
           label="Organizations"
           value={overview.totalOrganizations.toLocaleString()}
         />
         <StatTile
-          icon={g("M4 4h16v16H4z M4 9h16 M9 4v16")}
+          icon={<People className="h-4 w-4" animate="none" />}
           tone="blue"
           label="Users"
           value={overview.totalUsers.toLocaleString()}
         />
         <StatTile
-          icon={g("M13 2 3 14h7l-1 8 10-12h-7l1-8Z")}
+          icon={<Play className="h-4 w-4" animate="none" />}
           tone="orange"
           label="Active jobs"
           value={overview.activeJobs.toLocaleString()}
           footer="queued + running"
         />
         <StatTile
-          icon={g("M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z")}
+          icon={<Shield className="h-4 w-4" animate="none" />}
           tone="slate"
           label="Platform admins"
           value={overview.totalPlatformAdmins.toLocaleString()}
@@ -99,7 +94,8 @@ export default async function AdminOverviewPage() {
               <span className="text-xs text-muted-foreground">last 30 days</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              {format({ amountMinor: overview.spendAllTimeMinor, currency: "USD" })} all-time · succeeded jobs only
+              {format({ amountMinor: overview.spendAllTimeMinor, currency: "USD" })} all-time ·
+              succeeded jobs only
             </p>
           </CardBody>
         </Card>
@@ -112,7 +108,8 @@ export default async function AdminOverviewPage() {
                 {(overview.errorRateLast24h * 100).toFixed(1)}%
               </span>
               <span className="text-xs text-muted-foreground">
-                {overview.failedLast24h.toLocaleString()} of {overview.jobsLast24h.toLocaleString()} jobs
+                {overview.failedLast24h.toLocaleString()} of {overview.jobsLast24h.toLocaleString()}{" "}
+                jobs
               </span>
             </div>
           </CardBody>
@@ -127,15 +124,23 @@ export default async function AdminOverviewPage() {
               .sort((a, b) => b[1] - a[1])
               .map(([status, n]) => (
                 <div key={status} className="flex items-center gap-3">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${STATUS_TONE[status] ?? "bg-slate-400"}`} />
-                  <span className="w-36 shrink-0 text-sm text-muted-foreground">{STATUS_LABEL[status] ?? status}</span>
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${STATUS_TONE[status] ?? "bg-slate-400"}`}
+                  />
+                  <span className="w-36 shrink-0 text-sm text-muted-foreground">
+                    {STATUS_LABEL[status] ?? status}
+                  </span>
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
                       className={`h-full rounded-full ${STATUS_TONE[status] ?? "bg-slate-400"}`}
-                      style={{ width: totalJobs > 0 ? `${Math.max(2, (n / totalJobs) * 100)}%` : "0%" }}
+                      style={{
+                        width: totalJobs > 0 ? `${Math.max(2, (n / totalJobs) * 100)}%` : "0%",
+                      }}
                     />
                   </div>
-                  <span className="w-12 shrink-0 text-right text-sm tabular-nums">{n.toLocaleString()}</span>
+                  <span className="w-12 shrink-0 text-right text-sm tabular-nums">
+                    {n.toLocaleString()}
+                  </span>
                 </div>
               ))}
           </div>
