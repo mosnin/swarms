@@ -40,7 +40,7 @@ payment to the key so retries never double-charge.
 | Method | Path | Permission | Notes |
 |---|---|---|---|
 | POST | `/api/v1/execute` | `jobs.create` | Free execution. Policy + budget gated. |
-| POST | `/api/v1/execute-paid` | `jobs.create` | x402-gated. Returns 402 + requirements when unpaid. |
+| POST | `/api/v1/spawn/paid` | `jobs.create` | x402-gated spawn. Returns 402 + requirements when unpaid; `idempotencyKey` required. The job's receipt is linked in the job's transaction (`receiptId` in the response). |
 | GET | `/api/v1/jobs/{jobId}` | `jobs.read` | Job status/output. |
 | GET | `/api/v1/jobs/{jobId}/logs` | `jobs.read` | Execution logs. |
 | POST | `/api/v1/jobs/{jobId}/cancel` | `jobs.cancel` | Cancel non-terminal job; releases hold. |

@@ -125,9 +125,9 @@ describe("settlePayment", () => {
       refId: receipt.id,
     });
 
-    // Reconciliation finds no drift for this receipt.
+    // Reconciliation finds no drift for this receipt once the job it funds is linked.
     const discrepancies = reconcile(
-      [{ id: receipt.id, jobId: null, amountMinor: receipt.amountMinor, currency: receipt.currency }],
+      [{ id: receipt.id, jobId: "job_1", amountMinor: receipt.amountMinor, currency: receipt.currency }],
       [],
       ledger.entries.map((e) => ({
         kind: e.kind,

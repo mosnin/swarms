@@ -185,6 +185,15 @@ export async function publishJob(job: JobRecord, queue: JobQueue = getJobQueue()
 }
 
 /**
+ * The fingerprint idempotent replay compares: the same key with a different
+ * fingerprint is a conflict. Exported so a caller that must refuse a request
+ * before a side effect (a paid spawn, before it charges) applies the same rule.
+ */
+export function jobInputHash(capability: Pick<ResolvedCapability, "kind" | "task">, input: unknown): string {
+  return requestHash({ kind: capability.kind, task: capability.task ?? null, input });
+}
+
+/**
  * Create (or idempotently return) a job and enqueue it for asynchronous
  * execution. Never runs the job inline.
  */
@@ -199,11 +208,7 @@ export async function createJob(
     throw Errors.validation("A job spawn requires a non-empty task");
   }
 
-  const inputHash = requestHash({
-    kind: cap.kind,
-    task: cap.task ?? null,
-    input: input.input,
-  });
+  const inputHash = jobInputHash(cap, input.input);
 
   // Idempotent replay: same key returns the prior job; different input conflicts.
   const existing = await store.findByIdempotencyKey(input.organizationId, input.idempotencyKey);

@@ -124,9 +124,10 @@ export const x402PaymentReceipts = pgTable(
 /**
  * Which job a payment receipt funds. Receipts are append-only, so the link is
  * its own append-only fact instead of an UPDATE on the receipt: one row per
- * receipt (the primary key), written once and never changed. Reads derive a
- * receipt's job by joining this table. A job may not be deleted while a receipt
- * funds it (`restrict`), since money history must stay reconstructable.
+ * receipt (the primary key) and one per job (a unique index), written once and
+ * never changed. Reads derive a receipt's job by joining this table. A job may
+ * not be deleted while a receipt funds it (`restrict`), since money history
+ * must stay reconstructable.
  */
 export const x402ReceiptJobLinks = pgTable(
   "x402_receipt_job_links",
@@ -143,7 +144,10 @@ export const x402ReceiptJobLinks = pgTable(
     ...timestamps,
   },
   (table) => [
-    index("x402_receipt_job_links_job_idx").on(table.jobId),
+    // The dual of the primary key: a job is funded by at most one receipt, so
+    // two payments (say a retry under a different binding) can never both
+    // claim the same execution.
+    uniqueIndex("x402_receipt_job_links_job_uq").on(table.jobId),
     index("x402_receipt_job_links_org_idx").on(table.organizationId),
   ],
 );

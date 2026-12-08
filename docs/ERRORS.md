@@ -25,8 +25,9 @@ Codes are stable; internal causes are never serialized.
 
 - `IDEMPOTENCY_CONFLICT`: you reused a key with different input — generate a new
   key or send the original input.
-- `PAYMENT_REQUIRED` on `execute-paid`: the body includes `accepts: [requirements]`
-  with HTTP 402 — sign and retry with the `X-PAYMENT` header.
+- `PAYMENT_REQUIRED` on `spawn/paid`: the body includes `accepts: [requirements]`
+  with HTTP 402. Sign and retry with the `X-PAYMENT` header and the same
+  idempotency key.
 - `BUDGET_EXCEEDED` / `POLICY_DENIED`: surfaced before any execution; no charge,
   no worker run.
 - `retryable: true` codes are safe to retry with backoff.

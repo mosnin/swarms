@@ -10,11 +10,12 @@
  * every read derives `jobId` by joining it ({@link receiptWithJobColumns}).
  */
 
-import { and, eq, getTableColumns } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, isNull } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
-import { Errors } from "@/lib/errors";
+import { ErrorCode, Errors, isAppError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
 import type {
   PaymentAttemptRecord,
   PaymentReceiptRecord,
@@ -202,12 +203,13 @@ export function dbPaymentStore(db: Db = getDb()): PaymentStore {
         throw Errors.notFound("Payment receipt or job not found");
       }
 
-      // Append the link. The primary key on receipt_id makes it write-once: a
-      // concurrent or repeated bind inserts nothing.
+      // Append the link. The primary key on receipt_id and the unique index on
+      // job_id make it write-once in both directions: a concurrent or repeated
+      // bind inserts nothing (and, inside a transaction, aborts nothing).
       const inserted = await db
         .insert(schema.x402ReceiptJobLinks)
         .values({ receiptId, organizationId: receipt.organizationId, jobId })
-        .onConflictDoNothing({ target: schema.x402ReceiptJobLinks.receiptId })
+        .onConflictDoNothing()
         .returning({ jobId: schema.x402ReceiptJobLinks.jobId });
       if (inserted[0]) return;
 
@@ -221,10 +223,102 @@ export function dbPaymentStore(db: Db = getDb()): PaymentStore {
           .limit(1)
       )[0];
       if (existing?.jobId === jobId) return;
-      throw Errors.conflict("Payment receipt already funds another job", {
-        reason: "receipt_already_bound",
+      if (existing) {
+        throw Errors.conflict("Payment receipt already funds another job", {
+          reason: "receipt_already_bound",
+        });
+      }
+      // The receipt is free, so the job is what is taken: it is already funded
+      // by a different receipt, and one execution is never paid for twice.
+      throw Errors.conflict("Job is already funded by another payment receipt", {
+        reason: "job_already_funded",
       });
     },
   };
   return store;
+}
+
+/** The receipt that funds a job, if any, scoped to the caller's org. */
+export async function findReceiptForJob(
+  organizationId: string,
+  jobId: string,
+  db: Db = getDb(),
+): Promise<PaymentReceiptRecord | null> {
+  const row = (
+    await selectReceiptsWithJob(db)
+      .where(
+        and(
+          eq(schema.x402ReceiptJobLinks.jobId, jobId),
+          eq(schema.x402PaymentReceipts.organizationId, organizationId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  return row ? toReceipt(row) : null;
+}
+
+/**
+ * Repair missing receipt to job links for one org from the stored idempotency
+ * key. A paid request carries one key through the 402 challenge, the settled
+ * attempt (x402_payment_attempts.idempotency_key) and the job it creates
+ * (jobs.idempotency_key), so an unlinked receipt whose attempt key names a job
+ * in the same org is that job's payment. The paid spawn path links both in the
+ * job's own transaction; this heals receipts that missed it (a crash between
+ * settlement and the link, or rows written before the link was wired).
+ *
+ * Append-only and idempotent: it only inserts links through
+ * {@link PaymentStore.bindReceiptToJob}, which refuses a receipt that already
+ * funds another job and a job another receipt already funds. Those conflicts
+ * are left unlinked for reconciliation to report. Returns how many it linked.
+ */
+export async function repairReceiptJobLinks(
+  organizationId: string,
+  db: Db = getDb(),
+): Promise<number> {
+  const unlinked = await db
+    .select({ receiptId: schema.x402PaymentReceipts.id, jobId: schema.jobs.id })
+    .from(schema.x402PaymentReceipts)
+    .innerJoin(
+      schema.x402PaymentAttempts,
+      and(
+        eq(schema.x402PaymentAttempts.id, schema.x402PaymentReceipts.paymentAttemptId),
+        eq(schema.x402PaymentAttempts.organizationId, schema.x402PaymentReceipts.organizationId),
+      ),
+    )
+    .innerJoin(
+      schema.jobs,
+      and(
+        eq(schema.jobs.organizationId, schema.x402PaymentReceipts.organizationId),
+        eq(schema.jobs.idempotencyKey, schema.x402PaymentAttempts.idempotencyKey),
+      ),
+    )
+    .leftJoin(
+      schema.x402ReceiptJobLinks,
+      eq(schema.x402ReceiptJobLinks.receiptId, schema.x402PaymentReceipts.id),
+    )
+    .where(
+      and(
+        eq(schema.x402PaymentReceipts.organizationId, organizationId),
+        isNull(schema.x402ReceiptJobLinks.receiptId),
+      ),
+    )
+    .orderBy(asc(schema.x402PaymentReceipts.createdAt));
+
+  const store = dbPaymentStore(db);
+  let linked = 0;
+  for (const { receiptId, jobId } of unlinked) {
+    try {
+      await store.bindReceiptToJob(receiptId, jobId);
+      linked += 1;
+    } catch (error) {
+      if (!isAppError(error) || error.code !== ErrorCode.CONFLICT) throw error;
+      logger.warn("Receipt link repair skipped a conflicting link", {
+        organizationId,
+        receiptId,
+        jobId,
+        reason: error.details?.reason,
+      });
+    }
+  }
+  return linked;
 }

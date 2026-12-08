@@ -206,10 +206,10 @@ export async function settlePayment(
  * settlement that crashed after the receipt insert but before the credit heals
  * on the next attempt. The receipt binding (refType/refId) is the idempotency key.
  */
-async function ensurePaymentCredit(
+export async function ensurePaymentCredit(
   ledger: LedgerStore,
   receipt: PaymentReceiptRecord,
-  clock: Clock,
+  clock: Clock = systemClock,
 ): Promise<void> {
   const creditExists = async () =>
     (await ledger.listByOrganization(receipt.organizationId)).some(

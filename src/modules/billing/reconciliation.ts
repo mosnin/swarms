@@ -1,18 +1,29 @@
 /**
  * Ledger reconciliation. Verifies that the append-only usage ledger agrees with
  * the source records it is derived from — every payment receipt has a matching
- * `payment` ledger credit, and every succeeded paid job has a `charge`. Surfaces
- * drift for dispute resolution and monitoring. The comparison core is pure.
+ * `payment` ledger credit and funds a job, and every succeeded paid job has a
+ * `charge`. Surfaces drift for dispute resolution and monitoring. The
+ * comparison core is pure.
+ *
+ * Before comparing, the org's missing receipt to job links are repaired from
+ * the stored idempotency key ({@link repairReceiptJobLinks}); a receipt that
+ * still funds no job afterwards is reported, since that is money taken with
+ * nothing run.
  */
 
 import { and, eq } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
+import { repairReceiptJobLinks } from "@/modules/billing/payment-repository";
 import { requirePermission, type AuthContext } from "@/modules/identity/access-control";
 
 export interface Discrepancy {
-  kind: "missing_payment_entry" | "payment_amount_mismatch" | "missing_charge_entry";
+  kind:
+    | "missing_payment_entry"
+    | "payment_amount_mismatch"
+    | "receipt_without_job"
+    | "missing_charge_entry";
   receiptId?: string;
   jobId?: string;
   expectedMinor?: number;
@@ -65,6 +76,9 @@ export function reconcile(
         foundMinor: entry.amountMinor,
       });
     }
+    if (!receipt.jobId) {
+      discrepancies.push({ kind: "receipt_without_job", receiptId: receipt.id });
+    }
   }
 
   for (const job of chargeableJobs) {
@@ -81,6 +95,8 @@ export function reconcile(
 
 export interface ReconciliationReport {
   ok: boolean;
+  /** Receipt to job links appended by this run's repair step. */
+  linksRepaired: number;
   receiptsChecked: number;
   jobsChecked: number;
   discrepancies: Discrepancy[];
@@ -93,6 +109,11 @@ export async function reconcileOrganization(
 ): Promise<ReconciliationReport> {
   requirePermission(ctx, "billing.read");
   const org = ctx.organizationId;
+
+  // Repair first so the comparison sees every link that can be derived. The
+  // repair only appends a fact the paid path should already have written (see
+  // repairReceiptJobLinks), so it is safe on a read of the books.
+  const linksRepaired = await repairReceiptJobLinks(org, db);
 
   const [receipts, jobs, ledger] = await Promise.all([
     db
@@ -134,6 +155,7 @@ export async function reconcileOrganization(
   const discrepancies = reconcile(receipts, chargeable, ledger);
   return {
     ok: discrepancies.length === 0,
+    linksRepaired,
     receiptsChecked: receipts.length,
     jobsChecked: chargeable.length,
     discrepancies,

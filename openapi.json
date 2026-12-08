@@ -32,6 +32,29 @@
         }
       }
     },
+    "/api/v1/spawn/paid": {
+      "post": {
+        "tags": ["agents"],
+        "summary": "Spawn a worker agent paid for over x402",
+        "description": "Without an X-PAYMENT header, answers 402 with the payment requirements in `accepts`. Repeat the same request (same idempotencyKey, which is required here) with the signed proof in X-PAYMENT: the payment is settled and the job is created with its receipt linked. Repeating a paid request returns the same job and receipt and charges nothing.",
+        "parameters": [
+          { "name": "X-PAYMENT", "in": "header", "required": false, "schema": { "type": "string" }, "description": "Base64 JSON payment proof { scheme, nonce, binding, txRef }." }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SpawnRequest" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "Agent spawned; the response carries receiptId" },
+          "400": { "description": "Invalid body, missing idempotencyKey, or malformed X-PAYMENT" },
+          "402": { "description": "Payment required (body has `accepts`), proof refused, or budget exceeded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } },
+          "403": { "description": "Policy denied or forbidden" },
+          "409": { "description": "Idempotency conflict, or the request's job is already funded by another payment" }
+        }
+      }
+    },
     "/api/v1/jobs/{jobId}": {
       "get": {
         "tags": ["execution"],

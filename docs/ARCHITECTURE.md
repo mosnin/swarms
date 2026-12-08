@@ -178,8 +178,10 @@ ledger_entries       (id, orgId, accountId, jobId|null, direction[debit|credit],
                       amountMinor, currency, kind, refId, createdAt)  -- append-only
 receipts             (id, orgId, amountMinor, currency, x402TxRef,
                       providerRef, breakdown jsonb, issuedAt, createdAt)  -- append-only
-receipt_job_links    (receiptId PK, orgId, jobId, createdAt)  -- append-only;
-                      the job a receipt funds, written once, joined on read
+receipt_job_links    (receiptId PK, orgId, jobId UNIQUE, createdAt)  -- append-only;
+                      the job a receipt funds, written once in the job's own
+                      transaction, joined on read; reconciliation repairs a
+                      missing link from the shared idempotency key
 idempotency_keys     (id, orgId, scope, key, requestHash, responseRef,
                       state[in_flight|completed], createdAt, updatedAt,
                       expiresAt)
