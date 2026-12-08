@@ -3,8 +3,9 @@
  * paid spawn settles the payment (receipt + ledger credit), then creates the
  * job and appends its x402_receipt_job_links row in the job's own transaction.
  * One idempotency key spans challenge, payment, receipt and job, so a retry
- * yields exactly one of each; reconciliation repairs a link that a crash (or a
- * pre-wiring row) left missing, from the stored idempotency key.
+ * yields exactly one of each. Reconciliation reports a link that a crash (or a
+ * pre-wiring row) left missing, and the repair appends it from the stored
+ * idempotency key.
  */
 
 import { eq, sql } from "drizzle-orm";
@@ -17,7 +18,7 @@ import { spawnAgent, spawnPaidAgent, type SpawnAgentRequest } from "@/modules/ag
 import { dbLedgerStore } from "@/modules/billing/ledger-repository";
 import { dbPaymentStore } from "@/modules/billing/payment-repository";
 import { bindingDigest, settlePayment } from "@/modules/billing/payment-service";
-import { reconcileOrganization } from "@/modules/billing/reconciliation";
+import { reconcileOrganization, repairAndReconcileOrganization } from "@/modules/billing/reconciliation";
 import { getJobDetail, listPayments } from "@/modules/dashboard/reads";
 import { userContext, type AuthContext } from "@/modules/identity/access-control";
 import { SESSION_USER_HEADER } from "@/modules/identity/session";
@@ -28,6 +29,7 @@ import { LocalQueue } from "@/server/queue/localQueue";
 import { setJobQueue } from "@/server/queue/queue";
 import { InMemoryRateLimiter, setRateLimiter } from "@/server/ratelimit/tokenBucket";
 import { POST as paidSpawnPost } from "@/app/api/v1/spawn/paid/route";
+import { GET as reconcileGet, POST as reconcilePost } from "@/app/api/admin/reconcile/route";
 import { createTestDb, enqueueAgentJob, seedOrg, type TestDb } from "./harness";
 
 const provider = new MockPaymentProvider("0xPAYTO", "base-sepolia");
@@ -258,7 +260,7 @@ describe("integration: paid spawn links the job to its receipt", () => {
     expect(holds).toEqual([]);
   });
 
-  it("reconciliation repairs a missing link from the stored idempotency key", async () => {
+  it("reconciliation reports a missing link; the repair appends it from the stored idempotency key", async () => {
     // A crash between the job insert and the link (or a row from before the
     // link was wired): the job and the receipt share the key, with no link.
     const { jobId } = await enqueueAgentJob(db, { organizationId, idempotencyKey: "paid-key-0006" });
@@ -277,14 +279,30 @@ describe("integration: paid spawn links the job to its receipt", () => {
     });
     expect((await listPayments(ctx, db))[0]?.jobId).toBeNull();
 
-    const report = await reconcileOrganization(ctx, db);
-    expect(report).toMatchObject({ ok: true, linksRepaired: 1, discrepancies: [] });
+    // A read reports what a repair would do and writes nothing.
+    const read = await reconcileOrganization(ctx, db);
+    expect(read).toMatchObject({
+      ok: false,
+      linksRepaired: 0,
+      linksToRepair: [{ receiptId: receipt.id, jobId }],
+      discrepancies: [{ kind: "receipt_without_job", receiptId: receipt.id }],
+    });
+    expect((await counts(db, organizationId)).links).toEqual([]);
+
+    const report = await repairAndReconcileOrganization(ctx, db);
+    expect(report).toMatchObject({ ok: true, linksRepaired: 1, linksToRepair: [], discrepancies: [] });
     expect((await counts(db, organizationId)).links).toEqual([
       expect.objectContaining({ receiptId: receipt.id, jobId }),
     ]);
+    const audits = await db
+      .select()
+      .from(schema.auditEvents)
+      .where(eq(schema.auditEvents.action, "billing.receipt_links_repaired"));
+    expect(audits).toHaveLength(1);
 
     // Idempotent: a second run finds nothing to repair.
-    expect(await reconcileOrganization(ctx, db)).toMatchObject({ ok: true, linksRepaired: 0 });
+    expect(await repairAndReconcileOrganization(ctx, db)).toMatchObject({ ok: true, linksRepaired: 0 });
+    expect(await reconcileOrganization(ctx, db)).toMatchObject({ ok: true, linksToRepair: [] });
   });
 
   it("dashboard reads show the job for the payment", async () => {
@@ -374,7 +392,8 @@ describe("integration: paid spawn across orgs", () => {
       txRef: "0xtx_paid_x002",
     });
 
-    const report = await reconcileOrganization(ctxOne, db);
+    expect((await reconcileOrganization(ctxOne, db)).linksToRepair).toEqual([]);
+    const report = await repairAndReconcileOrganization(ctxOne, db);
     expect(report.linksRepaired).toBe(0);
     expect(report.discrepancies).toEqual([{ kind: "receipt_without_job", receiptId: receipt.id }]);
     expect(await db.select().from(schema.x402ReceiptJobLinks)).toEqual([]);
@@ -436,5 +455,63 @@ describe("integration: POST /api/v1/spawn/paid", () => {
       post({ task: "Summarize", budgetMinor: 120, idempotencyKey: "route-key-0002" }, { "x-payment": "not-a-proof" }),
     );
     expect(bad.status).toBe(400);
+  });
+});
+
+describe("integration: /api/admin/reconcile", () => {
+  let db: TestDb;
+  let userId: string;
+  let organizationId: string;
+
+  function call(method: "GET" | "POST"): NextRequest {
+    return new NextRequest("http://test.local/api/admin/reconcile", {
+      method,
+      headers: { [SESSION_USER_HEADER]: userId },
+    });
+  }
+
+  beforeEach(async () => {
+    setRateLimiter(new InMemoryRateLimiter());
+    ({ db } = await createTestDb());
+    __setTestDb(db as never);
+    ({ userId, organizationId } = await seedOrg(db, "org-reconcile-route"));
+  });
+  afterEach(() => {
+    __setTestDb(undefined);
+  });
+
+  it("GET reports the repair without writing; POST appends the link", async () => {
+    const { jobId } = await enqueueAgentJob(db, { organizationId, idempotencyKey: "route-reconcile-1" });
+    const binding: PaymentBinding = {
+      organizationId,
+      skillVersionId: "skv_legacy",
+      idempotencyKey: "route-reconcile-1",
+      amountMinor: 500,
+      currency: "USD",
+    };
+    const { receipt } = await settlePayment(dbPaymentStore(db), provider, dbLedgerStore(db), binding, {
+      scheme: "x402-mock",
+      nonce: "n",
+      binding: bindingDigest(binding),
+      txRef: "0xtx_route_reconcile_1",
+    });
+
+    for (let i = 0; i < 2; i++) {
+      const read = await reconcileGet(call("GET"));
+      expect(read.status).toBe(200);
+      expect((await read.json()).data).toMatchObject({
+        ok: false,
+        linksRepaired: 0,
+        linksToRepair: [{ receiptId: receipt.id, jobId }],
+      });
+    }
+    expect(await db.select().from(schema.x402ReceiptJobLinks)).toEqual([]);
+
+    const repaired = await reconcilePost(call("POST"));
+    expect(repaired.status).toBe(200);
+    expect((await repaired.json()).data).toMatchObject({ ok: true, linksRepaired: 1, linksToRepair: [] });
+    expect(await db.select().from(schema.x402ReceiptJobLinks)).toEqual([
+      expect.objectContaining({ receiptId: receipt.id, jobId }),
+    ]);
   });
 });

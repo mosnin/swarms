@@ -29,7 +29,9 @@ platform handling org-scoped data, API keys, and (testnet) payments.
   a new route and patch + test (`tests/security/org-isolation.test.ts`).
 
 ### Payment dispute / suspected double-charge (SEV1)
-- Run `GET /api/admin/reconcile` for the org.
+- Run `GET /api/admin/reconcile` for the org (read-only). Use
+  `POST /api/admin/reconcile` only to append the receipt to job links it lists
+  in `linksToRepair`.
 - Payments are bound to `(org, skillVersion, idempotencyKey, amount)` and a
   settlement ref funds one binding; check `x402_payment_receipts` (unique
   `(org, tx_ref)`) and the `payment` ledger entries.

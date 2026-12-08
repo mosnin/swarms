@@ -5,9 +5,11 @@
  * `charge`. Surfaces drift for dispute resolution and monitoring. The
  * comparison core is pure.
  *
- * Before comparing, the org's missing receipt to job links are repaired from
- * the stored idempotency key ({@link repairReceiptJobLinks}); a receipt that
- * still funds no job afterwards is reported, since that is money taken with
+ * Reading is read-only: {@link reconcileOrganization} reports the missing
+ * receipt to job links a repair would append (`linksToRepair`) and writes
+ * nothing. {@link repairAndReconcileOrganization} appends those links from the
+ * stored idempotency key ({@link repairReceiptJobLinks}), then reconciles. A
+ * receipt that still funds no job is reported, since that is money taken with
  * nothing run.
  */
 
@@ -15,7 +17,12 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
-import { repairReceiptJobLinks } from "@/modules/billing/payment-repository";
+import {
+  planReceiptJobLinkRepairs,
+  repairReceiptJobLinks,
+  type ReceiptJobLinkRepair,
+} from "@/modules/billing/payment-repository";
+import { writeAudit } from "@/modules/governance/audit";
 import { requirePermission, type AuthContext } from "@/modules/identity/access-control";
 
 export interface Discrepancy {
@@ -95,27 +102,58 @@ export function reconcile(
 
 export interface ReconciliationReport {
   ok: boolean;
-  /** Receipt to job links appended by this run's repair step. */
+  /** Receipt to job links this run appended (always 0 on a read). */
   linksRepaired: number;
+  /** Missing links a repair would append (empty after a repair). */
+  linksToRepair: ReceiptJobLinkRepair[];
   receiptsChecked: number;
   jobsChecked: number;
   discrepancies: Discrepancy[];
 }
 
-/** Reconcile an organization's ledger against its receipts + succeeded jobs. */
+/**
+ * Reconcile an organization's ledger against its receipts and succeeded jobs.
+ * Read-only: missing links are reported in `linksToRepair`, never written.
+ */
 export async function reconcileOrganization(
   ctx: AuthContext,
   db: ReturnType<typeof getDb> = getDb(),
 ): Promise<ReconciliationReport> {
   requirePermission(ctx, "billing.read");
-  const org = ctx.organizationId;
+  return compare(ctx.organizationId, 0, db);
+}
 
-  // Repair first so the comparison sees every link that can be derived. The
-  // repair only appends a fact the paid path should already have written (see
-  // repairReceiptJobLinks), so it is safe on a read of the books.
-  const linksRepaired = await repairReceiptJobLinks(org, db);
+/**
+ * Append the org's missing receipt to job links, then reconcile. The repair
+ * only appends a fact the paid path should already have written, and is
+ * idempotent; it is audited when it appends anything.
+ */
+export async function repairAndReconcileOrganization(
+  ctx: AuthContext,
+  db: ReturnType<typeof getDb> = getDb(),
+): Promise<ReconciliationReport> {
+  requirePermission(ctx, "billing.manage");
+  const repaired = await repairReceiptJobLinks(ctx.organizationId, db);
+  if (repaired.length > 0) {
+    await writeAudit(
+      ctx,
+      {
+        action: "billing.receipt_links_repaired",
+        resourceType: "payment_receipt",
+        after: { links: repaired },
+      },
+      db,
+    );
+  }
+  return compare(ctx.organizationId, repaired.length, db);
+}
 
-  const [receipts, jobs, ledger] = await Promise.all([
+async function compare(
+  org: string,
+  linksRepaired: number,
+  db: ReturnType<typeof getDb>,
+): Promise<ReconciliationReport> {
+  const [receipts, jobs, ledger, linksToRepair] = await Promise.all([
     db
       .select({
         id: schema.x402PaymentReceipts.id,
@@ -149,6 +187,7 @@ export async function reconcileOrganization(
       })
       .from(schema.usageLedgerEntries)
       .where(eq(schema.usageLedgerEntries.organizationId, org)),
+    planReceiptJobLinkRepairs(org, db),
   ]);
 
   const chargeable = jobs.filter((j) => j.costMinor > 0);
@@ -156,6 +195,7 @@ export async function reconcileOrganization(
   return {
     ok: discrepancies.length === 0,
     linksRepaired,
+    linksToRepair,
     receiptsChecked: receipts.length,
     jobsChecked: chargeable.length,
     discrepancies,

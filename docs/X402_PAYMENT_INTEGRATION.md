@@ -52,10 +52,12 @@ job, so a retried request yields exactly one job, one receipt and one link:
   provider call, which the facilitator client bounds with a 10 s timeout per
   attempt. A unique violation that still reaches the API maps to `CONFLICT`
   (409), never to a 500.
-- Reconciliation (`GET /api/admin/reconcile`) first repairs missing links from
-  the stored idempotency key (`x402_payment_attempts.idempotency_key` =
-  `jobs.idempotency_key`, same org), then reports any receipt that still funds
-  no job as `receipt_without_job`.
+- Reconciliation (`GET /api/admin/reconcile`, owner) is read-only: it reports
+  any receipt that funds no job as `receipt_without_job`, and lists in
+  `linksToRepair` the links a repair would derive from the stored idempotency
+  key (`x402_payment_attempts.idempotency_key` = `jobs.idempotency_key`, same
+  org). `POST /api/admin/reconcile` appends those links (append-only,
+  idempotent, audited as `billing.receipt_links_repaired`), then reports.
 
 ## Rejected paid jobs: the payment is retained
 

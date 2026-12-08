@@ -11,6 +11,7 @@
  */
 
 import { and, asc, eq, getTableColumns, isNull, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
@@ -341,25 +342,32 @@ export async function recordPaymentRetained(
   return inserted.length > 0;
 }
 
+/** A receipt to job link that a repair would append. */
+export interface ReceiptJobLinkRepair {
+  receiptId: string;
+  jobId: string;
+}
+
 /**
- * Repair missing receipt to job links for one org from the stored idempotency
- * key. A paid request carries one key through the 402 challenge, the settled
- * attempt (x402_payment_attempts.idempotency_key) and the job it creates
+ * The missing receipt to job links one org's repair would append, derived from
+ * the stored idempotency key. Read-only. A paid request carries one key
+ * through the 402 challenge, the settled attempt
+ * (x402_payment_attempts.idempotency_key) and the job it creates
  * (jobs.idempotency_key), so an unlinked receipt whose attempt key names a job
  * in the same org is that job's payment. The paid spawn path links both in the
- * job's own transaction; this heals receipts that missed it (a crash between
+ * job's own transaction; this finds receipts that missed it (a crash between
  * settlement and the link, or rows written before the link was wired).
  *
- * Append-only and idempotent: it only inserts links through
- * {@link PaymentStore.bindReceiptToJob}, which refuses a receipt that already
- * funds another job and a job another receipt already funds. Those conflicts
- * are left unlinked for reconciliation to report. Returns how many it linked.
+ * A job another receipt already funds is left out: the link would be refused,
+ * so a repair cannot write it and reconciliation reports the receipt instead.
  */
-export async function repairReceiptJobLinks(
+export async function planReceiptJobLinkRepairs(
   organizationId: string,
   db: Db = getDb(),
-): Promise<number> {
-  const unlinked = await db
+): Promise<ReceiptJobLinkRepair[]> {
+  const receiptLink = alias(schema.x402ReceiptJobLinks, "receipt_link");
+  const jobLink = alias(schema.x402ReceiptJobLinks, "job_link");
+  return db
     .select({ receiptId: schema.x402PaymentReceipts.id, jobId: schema.jobs.id })
     .from(schema.x402PaymentReceipts)
     .innerJoin(
@@ -376,24 +384,38 @@ export async function repairReceiptJobLinks(
         eq(schema.jobs.idempotencyKey, schema.x402PaymentAttempts.idempotencyKey),
       ),
     )
-    .leftJoin(
-      schema.x402ReceiptJobLinks,
-      eq(schema.x402ReceiptJobLinks.receiptId, schema.x402PaymentReceipts.id),
-    )
+    .leftJoin(receiptLink, eq(receiptLink.receiptId, schema.x402PaymentReceipts.id))
+    .leftJoin(jobLink, eq(jobLink.jobId, schema.jobs.id))
     .where(
       and(
         eq(schema.x402PaymentReceipts.organizationId, organizationId),
-        isNull(schema.x402ReceiptJobLinks.receiptId),
+        isNull(receiptLink.receiptId),
+        isNull(jobLink.receiptId),
       ),
     )
     .orderBy(asc(schema.x402PaymentReceipts.createdAt));
+}
 
+/**
+ * Append the links {@link planReceiptJobLinkRepairs} finds for one org.
+ *
+ * Append-only and idempotent: it only inserts links through
+ * {@link PaymentStore.bindReceiptToJob}, which refuses a receipt that already
+ * funds another job and a job another receipt already funds (a race with the
+ * paid path). Those conflicts are skipped and left for reconciliation to
+ * report. Returns the links it appended.
+ */
+export async function repairReceiptJobLinks(
+  organizationId: string,
+  db: Db = getDb(),
+): Promise<ReceiptJobLinkRepair[]> {
+  const planned = await planReceiptJobLinkRepairs(organizationId, db);
   const store = dbPaymentStore(db);
-  let linked = 0;
-  for (const { receiptId, jobId } of unlinked) {
+  const linked: ReceiptJobLinkRepair[] = [];
+  for (const { receiptId, jobId } of planned) {
     try {
       await store.bindReceiptToJob(receiptId, jobId);
-      linked += 1;
+      linked.push({ receiptId, jobId });
     } catch (error) {
       if (!isAppError(error) || error.code !== ErrorCode.CONFLICT) throw error;
       logger.warn("Receipt link repair skipped a conflicting link", {

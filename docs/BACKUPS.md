@@ -31,7 +31,9 @@ financial/forensic record and must never be lost.
 2. Point the web + worker at the restored `DATABASE_URL`.
 3. Run `npm run db:migrate` if the restored snapshot predates the deployed
    schema (forward-only).
-4. Run `GET /api/admin/reconcile` per active org to confirm ledger integrity.
+4. Run `GET /api/admin/reconcile` per active org to confirm ledger integrity
+   (read-only). If it lists `linksToRepair`, `POST /api/admin/reconcile`
+   appends them.
 5. Resume traffic; the queue rebuilds from `jobs` (status `queued`) — no
    separate queue restore is needed.
 
