@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { SignInNotice } from "@/app/(dashboard)/_components/sign-in-notice";
+import { AgentOrb, orbSeed } from "@/components/agent-orb/AgentOrb";
+import { orbState } from "@/components/agent-orb/state";
 import { DeployAgentForm } from "@/app/(dashboard)/agents/_components/deploy-agent-form";
 import { Card } from "@/components/ui/card";
 import { format } from "@/lib/money";
@@ -45,7 +47,8 @@ export default async function AgentsPage() {
             <Card key={a.id} interactive className="p-4">
               <Link href={`/agents/${a.id}`} className="block">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  <AgentOrb seed={orbSeed(a)} size={32} state={orbState(a.status)} />
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{a.name}</p>
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">{a.model}</p>
                   </div>
