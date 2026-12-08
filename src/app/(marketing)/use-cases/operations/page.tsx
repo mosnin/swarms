@@ -17,9 +17,9 @@ import {
 import { InboxWakeVisual, LedgerVisual, ScheduleVisual } from "@/app/(marketing)/_components/visuals";
 
 export const metadata: Metadata = {
-  title: "Operations — Swarms",
+  title: "Operations | Swarms",
   description:
-    "A hosted agent that watches overnight — triages alerts, drafts the incident timeline, files the 6 AM report — and costs almost nothing while nothing happens.",
+    "A hosted agent that watches overnight, triages alerts, drafts the incident timeline, files the 6 AM report, and costs almost nothing while nothing happens.",
 };
 
 export default function OperationsUseCasePage() {
@@ -42,7 +42,7 @@ export default function OperationsUseCasePage() {
       </div>
 
       <BigStatement accentWords={["vigil", "nothing", "instantly"]}>
-        An on-call rotation pays a human to sleep badly next to a laptop. Most nights nothing happens — the cost is the vigil, not the work. A hosted agent inverts that. It costs nothing until something happens, then does the first twenty minutes of the response instantly.
+        An on-call rotation pays a human to sleep badly next to a laptop. Most nights nothing happens. The cost is the vigil, not the work. A hosted agent inverts that. It costs nothing until something happens, then does the first twenty minutes of the response instantly.
       </BigStatement>
 
       {/* The story: one night on watch, told hour by hour. */}
@@ -54,8 +54,8 @@ export default function OperationsUseCasePage() {
           visual={<InboxWakeVisual accent="cyan" />}
         >
           <p>
-            A p99 latency alert lands on the checkout service. The hosted agent —{" "}
-            <Em>deployed once, subscribed to the alert stream, asleep since 11 PM</Em> — wakes on
+            A p99 latency alert lands on the checkout service. The hosted agent,{" "}
+            <Em>deployed once, subscribed to the alert stream, asleep since 11 PM</Em>, wakes on
             the message. No polling loop, no idle server humming all night for this moment.
           </p>
           <p>
@@ -74,7 +74,7 @@ export default function OperationsUseCasePage() {
               <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">incident draft · inc-2214</p>
               <div className="mt-5 space-y-2.5">
                 {[
-                  { t: "01:13", line: "p99 latency alert — checkout service" },
+                  { t: "01:13", line: "p99 latency alert: checkout service" },
                   { t: "01:14", line: "correlated: cache-node restart at 01:09" },
                   { t: "01:15", line: "runbook matched: cache stampede, § 4" },
                   { t: "01:16", line: "timeline drafted · rollback held for approval" },
@@ -94,7 +94,7 @@ export default function OperationsUseCasePage() {
             runbook, and <Em>drafts the incident timeline while the incident is still young</Em>.
           </p>
           <p>
-            The one risky action — restarting the cache tier — is an external write, so it&apos;s{" "}
+            The one risky action, restarting the cache tier, is an external write, so it&apos;s{" "}
             <Em>held for approval, not fired into production at 1 AM</Em>. The metrics recover on
             their own by 1:31. Nobody was paged.
           </p>
@@ -109,7 +109,7 @@ export default function OperationsUseCasePage() {
           <p>
             A schedule fires at six, every day, whether the night was quiet or not. The report is
             already structured: <Em>31 alerts overnight, 29 correlated to known noise and
-            annotated, 2 promoted to incidents</Em> — each with a drafted timeline and the held
+            annotated, 2 promoted to incidents</Em>, each with a drafted timeline and the held
             actions listed.
           </p>
           <p>
@@ -139,7 +139,7 @@ export default function OperationsUseCasePage() {
 
       <Pull accent="cyan" attribution="The uncomfortable math">
         An outsourced overnight NOC starts around $3,000 a month. Last night&apos;s cover triaged 31
-        alerts, documented two incidents, and filed the report at 6:00 sharp — for $2.88. The hours
+        alerts, documented two incidents, and filed the report at 6:00 sharp, for $2.88. The hours
         where nothing happened cost what nothing should.
       </Pull>
 

@@ -83,7 +83,7 @@ export default async function UsagePage() {
                 {format({ amountMinor: e.amountMinor, currency: e.currency })}
               </TD>
               <TD className="text-xs">
-                {e.jobId ? <Id value={e.jobId} href={`/jobs/${e.jobId}`} /> : "—"}
+                {e.jobId ? <Id value={e.jobId} href={`/jobs/${e.jobId}`} /> : "None"}
               </TD>
             </TR>
           ))}

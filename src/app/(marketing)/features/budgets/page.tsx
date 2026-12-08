@@ -17,7 +17,7 @@ import { CeilingVisual, LedgerVisual } from "@/app/(marketing)/_components/visua
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 
 export const metadata: Metadata = {
-  title: "Budgets & billing — Swarms",
+  title: "Budgets & billing | Swarms",
   description:
     "Hard spending ceilings that physically stop runs, exactly-once charging, and an append-only double-entry ledger behind every dollar an agent spends.",
 };
@@ -49,7 +49,7 @@ export default function BudgetsFeaturePage() {
     "currency": "USD"
   }'
 
-# $50.00, stored as 5000 — integer minor units, no floats.
+# $50.00, stored as 5000: integer minor units, no floats.
 # Every run under this key reserves funds before it starts.`}
             </CodePane>
           </div>
@@ -57,7 +57,7 @@ export default function BudgetsFeaturePage() {
       </div>
 
       <BigStatement accentWords={["stops", "once", "append-only"]}>
-        An agent that can spend real money needs more than a dashboard. It needs a limit that physically stops it, a charge that lands exactly once, and a record nobody can edit afterward. Swarms treats money as an engineering problem — integer units, reserved funds, append-only books — not a reporting one.
+        An agent that can spend real money needs more than a dashboard. It needs a limit that physically stops it, a charge that lands exactly once, and a record nobody can edit afterward. Swarms treats money as an engineering problem, integer units, reserved funds, append-only books, not a reporting one.
       </BigStatement>
 
       <section className="mx-auto max-w-6xl space-y-24 px-6 py-16 sm:space-y-32">
@@ -73,7 +73,7 @@ export default function BudgetsFeaturePage() {
             begins</Em>. If the reservation fails, nothing starts.
           </p>
           <p>
-            While it runs, the meter is exact — <Em>$0.02 per GPU-second plus a 20% platform
+            While it runs, the meter is exact: <Em>$0.02 per GPU-second plus a 20% platform
             fee</Em>, counted against the ceiling in real time. At the line, the worker stops.
             The overage is zero because overage is impossible.
           </p>
@@ -87,14 +87,14 @@ export default function BudgetsFeaturePage() {
           visual={<LedgerVisual accent="amber" />}
         >
           <p>
-            Every amount in the system is an integer in minor units — floating point is banned
+            Every amount in the system is an integer in minor units. Floating point is banned
             from monetary math. Every charge carries an idempotency key, so{" "}
             <Em>a retried request can never bill you twice</Em>: exactly-once is a property, not a
             promise.
           </p>
           <p>
             It all lands on a double-entry ledger that only grows. <Em>Holds, charges, releases,
-            and receipts are appended, never updated</Em> — which means the books reconcile by
+            and receipts are appended, never updated</Em>, which means the books reconcile by
             construction.
           </p>
         </SplitRow>
@@ -119,7 +119,7 @@ export default function BudgetsFeaturePage() {
         >
           <p>
             The web is starting to price itself for machines. With x402, when a resource answers
-            HTTP 402, <Em>your agent pays the quoted price from prepaid credits and proceeds</Em> —
+            HTTP 402, <Em>your agent pays the quoted price from prepaid credits and proceeds</Em>,
             no human in the checkout flow, no card number in a prompt.
           </p>
           <p>
@@ -131,7 +131,7 @@ export default function BudgetsFeaturePage() {
       </section>
 
       <Pull accent="amber" attribution="The mental model">
-        Stop discovering “what the agents spent.” Start declaring “what the agents may spend” —
+        Stop discovering “what the agents spent.” Start declaring “what the agents may spend”,
         reserved up front, metered to the second, receipted forever.
       </Pull>
 
@@ -154,7 +154,7 @@ export default function BudgetsFeaturePage() {
           </Point>
           <Point accent="amber" title="Anomalies before invoices">
             Spend analytics baseline every workload, and the run that costs 8x its history gets
-            flagged today — not on next month’s statement.
+            flagged today, not on next month’s statement.
           </Point>
         </RevealGroup>
       </section>

@@ -18,9 +18,9 @@ import {
 import { CeilingVisual, PersonasVisual } from "@/app/(marketing)/_components/visuals";
 
 export const metadata: Metadata = {
-  title: "Market simulation — Swarms",
+  title: "Market simulation | Swarms",
   description:
-    "Test a pricing change against a 32-persona synthetic focus group before it ships — segment by segment, including the objection nobody predicted.",
+    "Test a pricing change against a 32-persona synthetic focus group before it ships, segment by segment, including the objection nobody predicted.",
 };
 
 export default function SimulationsUseCasePage() {
@@ -43,7 +43,7 @@ export default function SimulationsUseCasePage() {
       </div>
 
       <BigStatement accentWords={["production", "thirty-two", "before"]}>
-        Every pricing debate ends the same way — somebody&apos;s gut wins, and the market grades the decision in production. A synthetic focus group flips the order: thirty-two customers react before the change ships, while being wrong still costs nothing.
+        Every pricing debate ends the same way: somebody&apos;s gut wins, and the market grades the decision in production. A synthetic focus group flips the order: thirty-two customers react before the change ships, while being wrong still costs nothing.
       </BigStatement>
 
       {/* The story: one pricing decision, told hour by hour. */}
@@ -53,7 +53,7 @@ export default function SimulationsUseCasePage() {
           time="2:10 PM"
           title="The debate that had no data."
           visual={
-            <CodePane label="one request — a focus group on demand">
+            <CodePane label="one request: a focus group on demand">
               {`POST /api/v1/simulations
 {
   "scenario": "Pro moves $19 → $24/mo; annual saves 20%;
@@ -63,7 +63,7 @@ export default function SimulationsUseCasePage() {
   "segments": ["freelancers", "agencies",
                "startups", "enterprise"],
   "questions": [
-    "Stay, downgrade, or churn — and why?",
+    "Stay, downgrade, or churn, and why?",
     "What would make the increase acceptable?"
   ],
   "budgetUsd": 2.50
@@ -86,13 +86,13 @@ export default function SimulationsUseCasePage() {
           visual={<PersonasVisual accent="rose" />}
         >
           <p>
-            Each persona is a worker with a coherent backstory — plan, tenure, team size, price
-            sensitivity — <Em>reading the real page, not a summary of it</Em>. Eight per segment,
+            Each persona is a worker with a coherent backstory (plan, tenure, team size, price
+            sensitivity), <Em>reading the real page, not a summary of it</Em>. Eight per segment,
             all reacting at once.
           </p>
           <p>
             They aren&apos;t asked to be nice. They&apos;re asked whether they&apos;d stay, downgrade, or
-            churn — <Em>and to argue for it in their own voice</Em>.
+            churn, <Em>and to argue for it in their own voice</Em>.
           </p>
         </Scene>
 
@@ -105,10 +105,10 @@ export default function SimulationsUseCasePage() {
               <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">verdicts by segment · 32 personas</p>
               <div className="mt-5 space-y-2.5">
                 {[
-                  { seg: "freelancers", verdict: "6 stay · 2 downgrade — want a trial of the new tier" },
-                  { seg: "startups", verdict: "8 stay — “$5 is noise next to the API”" },
+                  { seg: "freelancers", verdict: "6 stay, 2 downgrade: want a trial of the new tier" },
+                  { seg: "startups", verdict: "8 stay: “$5 is noise next to the API”" },
                   { seg: "enterprise", verdict: "7 stay · 1 conditions on SSO timeline" },
-                  { seg: "agencies", verdict: "5 of 8 balk — at the seat clause, not the price" },
+                  { seg: "agencies", verdict: "5 of 8 balk, at the seat clause, not the price" },
                 ].map((r, i) => (
                   <div key={r.seg} className="flex items-start gap-3 border-b border-neutral-100 pb-2.5 last:border-0 last:pb-0">
                     <span className={`w-24 shrink-0 font-mono text-[11px] font-semibold ${i === 3 ? "text-rose-600" : "text-neutral-950"}`}>{r.seg}</span>
@@ -122,7 +122,7 @@ export default function SimulationsUseCasePage() {
           <p>
             The merged readout lands segment by segment. Freelancers grumble about $24 but mostly
             stay. Startups shrug. The surprise is the agencies: <Em>they don&apos;t object to the
-            price at all — they object to “per active seat”</Em>, because their contractors rotate
+            price at all. They object to “per active seat”</Em>, because their contractors rotate
             monthly and the clause reads like a variable bill.
           </p>
           <p>
@@ -139,12 +139,12 @@ export default function SimulationsUseCasePage() {
         >
           <p>
             The PM rewrites the seat clause two ways and <Em>reruns the agencies segment against
-            both variants</Em> — each run under the same hard budget ceiling. The quarterly-average
+            both variants</Em>, each run under the same hard budget ceiling. The quarterly-average
             wording flips the segment to 7 of 8 staying.
           </p>
           <p>
             At three o&apos;clock the meeting reviews reactions instead of trading predictions. The
-            price ships at $24 — <Em>with a seat definition that survived contact with the
+            price ships at $24, <Em>with a seat definition that survived contact with the
             market</Em> before the market ever saw it.
           </p>
         </Scene>
@@ -152,7 +152,7 @@ export default function SimulationsUseCasePage() {
 
       <Pull accent="rose" attribution="The uncomfortable math">
         A recruited focus group costs about $6,000, takes three weeks, and seats eight people. This
-        one seated thirty-two, reported by segment in 14 minutes, and cost $1.87 — and it caught the
+        one seated thirty-two, reported by segment in 14 minutes, and cost $1.87, and it caught the
         seat clause before support tickets did.
       </Pull>
 
@@ -194,10 +194,10 @@ export default function SimulationsUseCasePage() {
           {[
             ["Feature reception", "Show the announcement to every segment before the announcement shows itself to Twitter."],
             ["Onboarding walkthroughs", "Thirty-two first-time users narrate exactly where the setup flow loses them."],
-            ["Ad and copy testing", "Five headlines against every persona — ranked by segment, with the objections attached."],
+            ["Ad and copy testing", "Five headlines against every persona, ranked by segment, with the objections attached."],
             ["Churn interviews", "Personas built from real cancellation reasons stress-test the win-back offer first."],
             ["Support-policy changes", "A new refund policy read by your angriest synthetic customers before your real ones."],
-            ["Packaging and naming", "Tier names and bundle lines tested for what buyers assume they include — and don't."],
+            ["Packaging and naming", "Tier names and bundle lines tested for what buyers assume they include, and don't."],
           ].map(([title, body]) => (
             <div key={title} className="rounded-2xl border border-neutral-200 bg-white p-5">
               <p className="text-[15px] font-medium text-neutral-950">{title}</p>

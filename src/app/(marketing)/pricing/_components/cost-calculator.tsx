@@ -31,7 +31,7 @@ export function CostCalculator() {
           <Slider label="Workers per swarm" value={workers} onChange={setWorkers} min={1} max={16} unit="" />
           <Slider label="GPU-seconds per worker" value={seconds} onChange={setSeconds} min={5} max={120} unit="s" />
           <p className="text-xs leading-relaxed text-neutral-400">
-            $0.02 / GPU-second, 20% platform fee on metered usage — the real formula behind every run.
+            $0.02 / GPU-second, 20% platform fee on metered usage: the real formula behind every run.
           </p>
         </div>
 

@@ -77,7 +77,7 @@ export default async function SwarmDetailPage({
                       {a.jobId}
                     </Link>
                   ) : (
-                    "—"
+                    "None"
                   )}
                 </TD>
                 <TD className="text-xs tabular-nums">

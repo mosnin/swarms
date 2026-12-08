@@ -17,7 +17,7 @@ import { InboxWakeVisual, ScheduleVisual } from "@/app/(marketing)/_components/v
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 
 export const metadata: Metadata = {
-  title: "Hosted agents — Swarms",
+  title: "Hosted agents | Swarms",
   description:
     "Deploy a persistent agent in one click. It keeps durable memory, wakes when a message lands, and costs almost nothing while it sleeps.",
 };
@@ -57,7 +57,7 @@ export default function HostedAgentsFeaturePage() {
       </div>
 
       <BigStatement accentWords={["memory", "wakes", "staff"]}>
-        Most agents are goldfish — brilliant for one request, blank by the next. A hosted agent has a name, a memory, and an inbox. It recalls Tuesday’s decision on Wednesday, wakes the moment a message lands, and costs almost nothing in between. That is not a function call. That is staff.
+        Most agents are goldfish: brilliant for one request, blank by the next. A hosted agent has a name, a memory, and an inbox. It recalls Tuesday’s decision on Wednesday, wakes the moment a message lands, and costs almost nothing in between. That is not a function call. That is staff.
       </BigStatement>
 
       <section className="mx-auto max-w-6xl space-y-24 px-6 py-16 sm:space-y-32">
@@ -73,7 +73,7 @@ export default function HostedAgentsFeaturePage() {
               but add the churn numbers."
 }
 
-# "Same as yesterday" just works — yesterday lives
+# "Same as yesterday" just works: yesterday lives
 # in Postgres, not in a context window that
 # expired at midnight.`}
             </CodePane>
@@ -82,7 +82,7 @@ export default function HostedAgentsFeaturePage() {
           <p>
             Stateless agents make you the memory: every session starts with you re-explaining the
             project. A hosted agent carries a <Em>persistent identity and durable memory stored in
-            Postgres</Em> — decisions, preferences, and open threads survive every restart.
+            Postgres</Em>: decisions, preferences, and open threads survive every restart.
           </p>
           <p>
             The interface is a message, not a prompt. <Em>POST to its inbox and the reply builds on
@@ -100,7 +100,7 @@ export default function HostedAgentsFeaturePage() {
         >
           <p>
             The agent wakes on two triggers: a message in its inbox, or a heartbeat you configure.
-            Between wakes it holds no compute — <Em>an idle agent costs approximately nothing</Em>,
+            Between wakes it holds no compute: <Em>an idle agent costs approximately nothing</Em>,
             the way an employee off shift costs no overtime.
           </p>
           <p>
@@ -117,7 +117,7 @@ export default function HostedAgentsFeaturePage() {
           visual={<ScheduleVisual accent="emerald" />}
         >
           <p>
-            You stay the employer. <Em>Pause, resume, or terminate any agent in one call</Em> — a
+            You stay the employer. <Em>Pause, resume, or terminate any agent in one call</Em>. A
             paused agent keeps its memory and answers nothing until you say otherwise.
           </p>
           <p>
@@ -148,11 +148,11 @@ export default function HostedAgentsFeaturePage() {
           </Point>
           <Point accent="emerald" title="Idle costs that round to zero">
             You pay for wakes, not uptime. An agent that answers forty messages a month bills like
-            forty small runs — not like a server.
+            forty small runs, not like a server.
           </Point>
           <Point accent="emerald" title="Accountability per agent">
             Per-agent spend attribution turns “what are the agents costing us” into a table with
-            names on it — and a pause button next to each.
+            names on it, and a pause button next to each.
           </Point>
         </RevealGroup>
       </section>

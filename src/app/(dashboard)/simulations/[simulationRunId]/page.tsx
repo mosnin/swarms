@@ -71,12 +71,12 @@ export default async function SimulationDetailPage({
             {run.agents.map((a) => (
               <TR key={a.personaName}>
                 <TD className="text-xs font-medium">{a.personaName}</TD>
-                <TD className="text-xs text-muted-foreground">{a.role ?? "—"}</TD>
+                <TD className="text-xs text-muted-foreground">{a.role ?? "None"}</TD>
                 <TD>
                   <StatusPill status={a.status} />
                 </TD>
                 <TD className="max-w-md truncate text-xs text-muted-foreground">
-                  {a.output ? JSON.stringify(a.output).slice(0, 160) : "—"}
+                  {a.output ? JSON.stringify(a.output).slice(0, 160) : "None"}
                 </TD>
               </TR>
             ))}

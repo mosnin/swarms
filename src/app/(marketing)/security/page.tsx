@@ -8,19 +8,19 @@ import { CodePane, Em, SplitRow, StoryHero, TitleEm } from "@/app/(marketing)/_c
 import { ApprovalVisual, LedgerVisual } from "@/app/(marketing)/_components/visuals";
 
 export const metadata: Metadata = {
-  title: "Security — Swarms",
-  description: "Trust boundaries, sandbox isolation, and the append-only audit trail — written down and enforced in code.",
+  title: "Security | Swarms",
+  description: "Trust boundaries, sandbox isolation, and the append-only audit trail, written down and enforced in code.",
 };
 
 const CONTROLS = [
   ["Sandboxed execution", "Untrusted work runs in isolated sandboxes with no ambient credentials; results are validated before anything trusts them."],
-  ["Tenant isolation", "Every query is organization-scoped by construction. Cross-tenant access isn't forbidden — it's impossible to express."],
+  ["Tenant isolation", "Every query is organization-scoped by construction. Cross-tenant access isn't forbidden. It's impossible to express."],
   ["Hashed credentials", "API keys are stored as salted hashes with short lookup prefixes. Plaintext exists exactly once: the moment we hand it to you."],
   ["Encrypted resources", "Secrets and files that travel with a task are AES-256-GCM envelope-encrypted at rest and injected only inside the sandbox."],
   ["Fail-fast configuration", "Required secrets missing at boot means no boot. Zod validates every environment before the first request is served."],
   ["Rate limits everywhere", "Per-principal limits on every expensive surface, backed by shared storage so they hold across instances."],
   ["Signed webhooks", "Every outbound callback is HMAC-signed so your systems can verify it was us, replay-safely."],
-  ["Session integrity", "Dashboard sessions are HMAC-signed tokens verified in constant time — a forged cookie is just noise."],
+  ["Session integrity", "Dashboard sessions are HMAC-signed tokens verified in constant time. A forged cookie is just noise."],
 ];
 
 export default function SecurityPage() {
@@ -38,7 +38,7 @@ export default function SecurityPage() {
               <TitleEm accent="rose">productized.</TitleEm>
             </>
           }
-          lede="Swarms executes other people's code with other people's money. We designed for that sentence from day one — trust boundaries written down, then enforced in the type system, the schema, and the sandbox."
+          lede="Swarms executes other people's code with other people's money. We designed for that sentence from day one: trust boundaries written down, then enforced in the type system, the schema, and the sandbox."
           primary={{ href: "/docs", label: "Read the docs" }}
           secondary={{ href: "/company", label: "Our principles" }}
         />
@@ -63,7 +63,7 @@ trusted          │ control plane · Postgres
           }
         >
           <p>
-            The control plane authorizes, validates, persists, and enqueues — <Em>it never executes
+            The control plane authorizes, validates, persists, and enqueues. <Em>It never executes
             caller code</Em>. Work happens in sandboxes that arrive with nothing and leave nothing
             behind; their outputs are schema-validated before any system downstream believes them.
           </p>
@@ -81,7 +81,7 @@ trusted          │ control plane · Postgres
           visual={<ApprovalVisual />}
         >
           <p>
-            Policy rules gate every spawn — by cost, by capability, by whether it writes to the
+            Policy rules gate every spawn, by cost, by capability, by whether it writes to the
             outside world. Risky actions pause in an approval inbox that{" "}
             <Em>agents cannot approve their way out of</Em>: releasing held work is a human-only
             permission.
@@ -95,7 +95,7 @@ trusted          │ control plane · Postgres
           visual={<LedgerVisual accent="rose" />}
         >
           <p>
-            Ledger entries, receipts, and audit events are append-only — enforced by database
+            Ledger entries, receipts, and audit events are append-only, enforced by database
             triggers, not code review. <Em>UPDATE and DELETE are structurally impossible</Em>;
             corrections are new rows that say so.
           </p>

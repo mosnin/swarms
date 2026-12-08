@@ -13,7 +13,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Swarms",
-  description: "A paid execution layer for autonomous agents — Agent Capability Cloud.",
+  description: "A paid execution layer for autonomous agents: Agent Capability Cloud.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

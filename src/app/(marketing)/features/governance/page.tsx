@@ -17,7 +17,7 @@ import { ApprovalVisual } from "@/app/(marketing)/_components/visuals";
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 
 export const metadata: Metadata = {
-  title: "Governance — Swarms",
+  title: "Governance | Swarms",
   description:
     "Policy rules that decide what runs, a human approval inbox agents cannot touch, scoped keys, and an append-only audit trail of every action.",
 };
@@ -66,7 +66,7 @@ export default function GovernanceFeaturePage() {
       </div>
 
       <BigStatement accentWords={["milliseconds", "denied", "human"]}>
-        Autonomy is not the absence of rules — it is rules that execute faster than a meeting. Policies decide in milliseconds what runs, what is denied, and what waits for a person. And because the record of every action is append-only, the question of who did what always has one answer.
+        Autonomy is not the absence of rules. It is rules that execute faster than a meeting. Policies decide in milliseconds what runs, what is denied, and what waits for a person. And because the record of every action is append-only, the question of who did what always has one answer.
       </BigStatement>
 
       <section className="mx-auto max-w-6xl space-y-24 px-6 py-16 sm:space-y-32">
@@ -78,8 +78,8 @@ export default function GovernanceFeaturePage() {
         >
           <p>
             Policy rules evaluate every action by priority, with conditions on cost, external
-            writes, and more. When a rule says <Em>require_approval, the action holds — nothing
-            sends, nothing spends — until a human releases it</Em> from the approval inbox.
+            writes, and more. When a rule says <Em>require_approval, the action holds. Nothing
+            sends and nothing spends until a human releases it</Em> from the approval inbox.
           </p>
           <p>
             The inbox is structurally out of reach: <Em>agents cannot approve their own
@@ -104,7 +104,7 @@ export default function GovernanceFeaturePage() {
 }
 
 # roles: owner · admin · developer · operator · viewer
-# this key can spend $20 and do two things — nothing else`}
+# this key can spend $20 and do two things and nothing else`}
             </CodePane>
           }
         >
@@ -114,7 +114,7 @@ export default function GovernanceFeaturePage() {
             budget</Em>, so a leaked key is a $20 problem, not an org-wide one.
           </p>
           <p>
-            Above the keys sit five roles — owner, admin, developer, operator, viewer — and{" "}
+            Above the keys sit five roles (owner, admin, developer, operator, viewer) and{" "}
             <Em>every query is isolated to your org at the data layer</Em>, not filtered as an
             afterthought in application code.
           </p>
@@ -127,7 +127,7 @@ export default function GovernanceFeaturePage() {
           visual={
             <div className="rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-white via-white to-neutral-50 p-8 shadow-[0_1px_2px_rgb(0_0_0/0.03),0_16px_50px_-24px_rgb(0_0_0/0.15)]">
               <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">
-                audit trail — appended, never edited
+                audit trail: appended, never edited
               </p>
               <div className="mt-5 space-y-3">
                 {AUDIT_ROWS.map((row) => (
@@ -147,13 +147,13 @@ export default function GovernanceFeaturePage() {
           }
         >
           <p>
-            Every mutation — a policy changed, a run enqueued, an approval granted — is written to
+            Every mutation (a policy changed, a run enqueued, an approval granted) is written to
             an append-only audit trail with its actor and timestamp. <Em>Rows are added, never
             updated or deleted</Em>, so the history you read is the history that happened.
           </p>
           <p>
             When something goes sideways, the trail replaces the interrogation:{" "}
-            <Em>who acted, under which key, approved by whom</Em> — answered by a query, in order,
+            <Em>who acted, under which key, approved by whom</Em>, answered by a query, in order,
             with nothing missing.
           </p>
         </SplitRow>
@@ -161,7 +161,7 @@ export default function GovernanceFeaturePage() {
 
       <Pull accent="rose" attribution="The mental model">
         Stop asking “what did the agents do?” after the incident. Start deciding “what agents may
-        do” before the run — and let the audit trail hold the rest.
+        do” before the run, and let the audit trail hold the rest.
       </Pull>
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
@@ -170,7 +170,7 @@ export default function GovernanceFeaturePage() {
         </Reveal>
         <RevealGroup className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2" stagger={0.06}>
           <Point accent="rose" title="Autonomy you can ship to prod">
-            The blocker was never capability — it was control. With deny rules and approval gates
+            The blocker was never capability. It was control. With deny rules and approval gates
             in front of every action, legal signs off.
           </Point>
           <Point accent="rose" title="Approvals without meetings">
@@ -179,7 +179,7 @@ export default function GovernanceFeaturePage() {
           </Point>
           <Point accent="rose" title="Blast radius per key">
             Every integration gets its own scoped, budgeted key. Revoking one shuts down one
-            agent — not your whole fleet.
+            agent, not your whole fleet.
           </Point>
           <Point accent="rose" title="Audits in minutes, not weeks">
             The compliance question “show us every external write in March” is a filter on an

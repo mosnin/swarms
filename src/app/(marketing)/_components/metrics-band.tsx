@@ -2,9 +2,9 @@ import { Counter } from "@/app/(marketing)/_components/counter";
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 
 const STATS: { value: number; prefix?: string; suffix?: string; decimals?: number; label: string }[] = [
-  { value: 16, label: "workers fanned out per swarm — parallel, sequential, or a DAG" },
+  { value: 16, label: "workers fanned out per swarm: parallel, sequential, or a DAG" },
   { value: 32, suffix: "", label: "personas per simulation, one CrewAI crew in a single sandbox" },
-  { value: 0.02, prefix: "$", decimals: 2, label: "default price per GPU-second — you set the ceiling" },
+  { value: 0.02, prefix: "$", decimals: 2, label: "default price per GPU-second, you set the ceiling" },
   { value: 100, suffix: "%", label: "of runs metered, audited, and reconciled to the cent" },
 ];
 

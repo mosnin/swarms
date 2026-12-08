@@ -18,9 +18,9 @@ import {
 import { FanOutVisual } from "@/app/(marketing)/_components/visuals";
 
 export const metadata: Metadata = {
-  title: "Content pipelines — Swarms",
+  title: "Content pipelines | Swarms",
   description:
-    "Draft, edit, fact-check, and localize a launch into eight languages as one pipeline — assembled and consistent before the 11 AM review.",
+    "Draft, edit, fact-check, and localize a launch into eight languages as one pipeline, assembled and consistent before the 11 AM review.",
 };
 
 export default function ContentUseCasePage() {
@@ -38,12 +38,12 @@ export default function ContentUseCasePage() {
               <TitleEm accent="blue">Eleven assets out.</TitleEm>
             </>
           }
-          lede="A launch is one message wearing eleven outfits — a post, an email, a changelog, eight translations. Swarms cuts them all from the same fact-checked cloth, at the same time."
+          lede="A launch is one message wearing eleven outfits: a post, an email, a changelog, eight translations. Swarms cuts them all from the same fact-checked cloth, at the same time."
         />
       </div>
 
       <BigStatement accentWords={["copy", "handoffs", "one"]}>
-        Every launch asset is a copy of a copy. The email paraphrases the post, the translations paraphrase the email, and by the eighth handoff the product does things it never did. A pipeline has no handoffs — every asset descends from one fact-checked source.
+        Every launch asset is a copy of a copy. The email paraphrases the post, the translations paraphrase the email, and by the eighth handoff the product does things it never did. A pipeline has no handoffs. Every asset descends from one fact-checked source.
       </BigStatement>
 
       {/* The story: one launch morning, told hour by hour. */}
@@ -53,7 +53,7 @@ export default function ContentUseCasePage() {
           time="8:12 AM"
           title="The brief lands."
           visual={
-            <CodePane label="one request — the whole launch kit">
+            <CodePane label="one request: the whole launch kit">
               {`POST /api/v1/swarms
 {
   "objective": "Launch kit for the new audit-log feature",
@@ -61,7 +61,7 @@ export default function ContentUseCasePage() {
     "Draft the announcement post from the brief",
     "Edit the draft against the style guide",
     "Fact-check every claim against the changelog",
-    "Localize the approved copy — de, fr, es, ja,
+    "Localize the approved copy: de, fr, es, ja,
      pt, it, ko, nl (one worker per language)"
   ],
   "aggregatorTask": "Assemble one launch kit; flag any
@@ -74,7 +74,7 @@ export default function ContentUseCasePage() {
           <p>
             The review is at eleven. A content lead pastes the launch brief and files{" "}
             <Em>one API call instead of eleven briefs to eleven people</Em>. Note the third task:
-            one worker exists only to check claims against the changelog — the reviewer that never
+            one worker exists only to check claims against the changelog: the reviewer that never
             skims.
           </p>
         </Scene>
@@ -88,12 +88,12 @@ export default function ContentUseCasePage() {
         >
           <p>
             Draft, edit, and fact-check run as a chain. The moment the English copy is approved,{" "}
-            <Em>eight localization workers take it simultaneously</Em> — each with the brief, the
+            <Em>eight localization workers take it simultaneously</Em>, each with the brief, the
             glossary, and the style guide attached. Japanese doesn&apos;t wait for German.
           </p>
           <p>
             The whole run sits under a hard $3.00 ceiling. If any worker wanders, it stops at its
-            share of the line — the kit degrades gracefully instead of the bill surprising anyone.
+            share of the line, the kit degrades gracefully instead of the bill surprising anyone.
           </p>
         </Scene>
 
@@ -109,7 +109,7 @@ export default function ContentUseCasePage() {
                   { asset: "announcement post", status: "✓ fact-checked", tone: "text-emerald-600" },
                   { asset: "customer email", status: "✓ consistent", tone: "text-emerald-600" },
                   { asset: "de · fr · es · ja · pt · it · ko · nl", status: "✓ 8 locales", tone: "text-emerald-600" },
-                  { asset: "claim: “2× faster exports”", status: "⚑ flagged — not in changelog", tone: "text-blue-600" },
+                  { asset: "claim: “2× faster exports”", status: "⚑ flagged: not in changelog", tone: "text-blue-600" },
                 ].map((r) => (
                   <div key={r.asset} className="flex items-center justify-between gap-3 border-b border-neutral-100 pb-2.5 last:border-0 last:pb-0">
                     <span className="text-[13px] text-neutral-600">{r.asset}</span>
@@ -122,7 +122,7 @@ export default function ContentUseCasePage() {
         >
           <p>
             The aggregator merges everything into one kit: post, email, changelog entry, eight
-            locales — <Em>every asset built from the same approved English source</Em>, so nothing
+            locales, <Em>every asset built from the same approved English source</Em>, so nothing
             drifted in translation.
           </p>
           <p>
@@ -165,7 +165,7 @@ export default function ContentUseCasePage() {
 
       <Pull accent="blue" attribution="The uncomfortable math">
         The agency quote for eight locales was $2,400 and ten business days. This pipeline ran 33
-        minutes and cost $2.71 — and the fact-checker was the only reviewer who actually read the
+        minutes and cost $2.71, and the fact-checker was the only reviewer who actually read the
         changelog.
       </Pull>
 
@@ -205,9 +205,9 @@ export default function ContentUseCasePage() {
         </Reveal>
         <RevealGroup className="mt-8 grid gap-3 sm:grid-cols-3" stagger={0.06}>
           {[
-            ["Weekly newsletters", "Research, draft, edit, and subject-line variants — the same assembly line, every Thursday on a schedule."],
+            ["Weekly newsletters", "Research, draft, edit, and subject-line variants. The same assembly line, every Thursday on a schedule."],
             ["Docs from changelogs", "Every merged release note becomes an updated guide, checked against the actual API surface."],
-            ["Social variants", "One announcement cut for five channels — lengths and tones differ, the facts never do."],
+            ["Social variants", "One announcement cut for five channels. Lengths and tones differ, the facts never do."],
             ["SEO refreshes", "A worker per stale page: re-verify claims, update numbers, keep the voice, flag the rewrites."],
             ["Case-study drafts", "Call transcript in; structured draft, pull quotes, and a fact-check against the contract out."],
             ["Style-guide enforcement", "Every outbound asset scored against the guide by an evaluator that never gets tired of it."],

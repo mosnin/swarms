@@ -39,7 +39,7 @@ export default async function AgentsPage() {
 
       {agents.length === 0 ? (
         <Card className="p-10 text-center text-sm text-muted-foreground">
-          No hosted agents yet. Deploy your first one above — it takes one click.
+          No hosted agents yet. Deploy your first one above. It takes one click.
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

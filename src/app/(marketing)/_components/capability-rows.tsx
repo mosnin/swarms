@@ -10,20 +10,20 @@ const ROWS = [
   {
     tag: "Budgets",
     title: "A budget is physics, not a policy.",
-    body: "Set a budgetUsd on any job, swarm, or simulation and it becomes a hard GPU-time ceiling — reserved atomically before a single worker runs. There is no code path where an agent spends past it.",
+    body: "Set a budgetUsd on any job, swarm, or simulation and it becomes a hard GPU-time ceiling, reserved atomically before a single worker runs. There is no code path where an agent spends past it.",
     tint: "from-violet-50/80",
     visual: <BudgetGauge />,
   },
   {
     tag: "Ledger",
     title: "Every charge, to the cent, forever.",
-    body: "Integer minor-units on an append-only ledger — holds, charges, and releases you can reconcile line by line. Nothing is ever rewritten, only appended.",
+    body: "Integer minor-units on an append-only ledger: holds, charges, and releases you can reconcile line by line. Nothing is ever rewritten, only appended.",
     tint: "from-blue-50/80",
     visual: <LedgerTicker />,
   },
   {
     tag: "Interface",
-    title: "It runs headless — API or MCP, your call.",
+    title: "It runs headless. API or MCP, your call.",
     body: "No browser, no human in the loop. Point an OpenAI-style tool call or a plain HTTP request at the same execution spine and get back a signed, metered result.",
     tint: "from-emerald-50/80",
     visual: <HeadlessToggle />,
@@ -31,7 +31,7 @@ const ROWS = [
   {
     tag: "Simulations",
     title: "Simulate your ICP before you ship.",
-    body: "Spin up a crew of skeptical personas that debate your positioning in one sandbox — parallel research panels or a collaborative roundtable, priced per persona.",
+    body: "Spin up a crew of skeptical personas that debate your positioning in one sandbox, parallel research panels or a collaborative roundtable, priced per persona.",
     tint: "from-rose-50/70",
     visual: <PersonaChat />,
   },
@@ -122,7 +122,7 @@ function BudgetGauge() {
           animate={{ opacity: blocked ? 1 : 0 }}
           className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-500"
         >
-          ceiling reached — blocked
+          ceiling reached: blocked
         </motion.span>
       </div>
     </VisualCard>

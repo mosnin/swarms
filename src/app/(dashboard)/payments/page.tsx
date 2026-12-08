@@ -39,7 +39,7 @@ export default async function PaymentsPage() {
               <TD className="text-xs tabular-nums">{format({ amountMinor: r.amountMinor, currency: r.currency })}</TD>
               <TD className="text-xs">
                 <span className="inline-flex items-center gap-2">
-                  {r.jobId ? <Id value={r.jobId} href={`/jobs/${r.jobId}`} /> : "—"}
+                  {r.jobId ? <Id value={r.jobId} href={`/jobs/${r.jobId}`} /> : "None"}
                   {r.retainedAt && <StatusPill status="retained" />}
                 </span>
               </TD>

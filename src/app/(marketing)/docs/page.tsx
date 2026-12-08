@@ -5,7 +5,7 @@ import { Reveal } from "@/app/(marketing)/_components/reveal";
 import { CodeBlock } from "@/app/(marketing)/docs/_components/code-block";
 import { DocsToc } from "@/app/(marketing)/docs/_components/docs-toc";
 
-export const metadata: Metadata = { title: "Docs — Swarms" };
+export const metadata: Metadata = { title: "Docs | Swarms" };
 
 const TOC = [
   { id: "auth", label: "Get an API key" },
@@ -38,7 +38,7 @@ export default function DocsPage() {
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-neutral-500">
           Swarms is a REST API. Your agent points at it, spawns a workforce, and gets metered, auditable
-          results back. Everything runs headless — no browser required.
+          results back. Everything runs headless. No browser required.
         </p>
       </Reveal>
 
@@ -72,7 +72,7 @@ export default function DocsPage() {
           <Section id="api" n="03" title="Spawn a swarm">
             <p className="text-[15px] leading-relaxed text-neutral-500">
               Up to 16 workers, run in parallel, as a sequential pipeline, or as a DAG of named steps with
-              dependencies — optionally aggregated into a single merged result. Returns immediately with a
+              dependencies, optionally aggregated into a single merged result. Returns immediately with a
               run id.
             </p>
             <CodeBlock label="curl">{`curl https://api.swarms.dev/api/v1/swarms \\
@@ -91,7 +91,7 @@ export default function DocsPage() {
           <Section id="results" n="04" title="Get the result">
             <p className="text-[15px] leading-relaxed text-neutral-500">
               Poll the run, stream progress over SSE, or receive a signed webhook when it reaches a
-              terminal state — each with a full cost breakdown.
+              terminal state, each with a full cost breakdown.
             </p>
             <CodeBlock label="reference">{`GET  /api/v1/swarms/swr_…            # snapshot + merged output
 GET  /api/v1/swarms/swr_…/stream     # server-sent events, live
@@ -100,7 +100,7 @@ POST /api/v1/webhooks                # register a signed callback URL`}</CodeBlo
 
           <Section id="more" n="05" title="Simulate, schedule, and evaluate">
             <p className="text-[15px] leading-relaxed text-neutral-500">
-              The same execution spine — budgets, ledger, audit trail — runs three more primitives: a
+              The same execution spine (budgets, ledger, audit trail) runs three more primitives: a
               CrewAI persona crew, a cron-scheduled recurring run, and an LLM-judge quality gate.
             </p>
             <CodeBlock label="reference">{`POST /api/v1/simulations             # spawn a crew of personas in one sandbox
@@ -113,8 +113,8 @@ POST /api/v1/evaluations              # score a run's output against a rubric`}<
               The API is self-describing at{" "}
               <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13px] text-neutral-700">
                 GET /api/v1
-              </code>{" "}
-              — an agent that knows only the base URL can discover every endpoint, the skill catalog, and
+              </code>. An
+              agent that knows only the base URL can discover every endpoint, the skill catalog, and
               the auth scheme, then navigate from there. No UI, no human in the loop.
             </p>
             <CodeBlock label="curl">{`GET https://api.swarms.dev/api/v1
@@ -126,7 +126,7 @@ POST /api/v1/evaluations              # score a run's output against a rubric`}<
             <h3 className="text-lg font-medium tracking-tight text-neutral-950">
               Ready to spawn your first swarm?
             </h3>
-            <p className="mt-1 text-sm text-neutral-500">Grab a key and go — you only pay for GPU-seconds used.</p>
+            <p className="mt-1 text-sm text-neutral-500">Grab a key and go. You only pay for GPU-seconds used.</p>
             <Link
               href="/login"
               className="mt-5 inline-flex rounded-full bg-neutral-950 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-transform active:scale-[0.98]"

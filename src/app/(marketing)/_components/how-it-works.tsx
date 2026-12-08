@@ -9,17 +9,17 @@ const STEPS = [
   {
     n: "01",
     title: "Point your agent at the API",
-    body: "One POST /api/v1/swarms with your tasks, a budget in dollars, and any resources to inherit — secrets, files, MCP tools, context.",
+    body: "One POST /api/v1/swarms with your tasks, a budget in dollars, and any resources to inherit: secrets, files, MCP tools, context.",
   },
   {
     n: "02",
     title: "We spawn & meter the fleet",
-    body: "Sandboxed workers run on rented GPU, each bounded by its slice of the budget. You get a run id back instantly — the fleet runs off your request thread.",
+    body: "Sandboxed workers run on rented GPU, each bounded by its slice of the budget. You get a run id back instantly. The fleet runs off your request thread.",
   },
   {
     n: "03",
     title: "Collect the merged result",
-    body: "Poll, stream over SSE, or get a signed webhook when it's done — with a full cost breakdown and an append-only audit trail.",
+    body: "Poll, stream over SSE, or get a signed webhook when it's done, with a full cost breakdown and an append-only audit trail.",
   },
 ] as const;
 

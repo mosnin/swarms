@@ -17,7 +17,7 @@ import { ScheduleVisual } from "@/app/(marketing)/_components/visuals";
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 
 export const metadata: Metadata = {
-  title: "Automation — Swarms",
+  title: "Automation | Swarms",
   description:
     "Cron schedules that fire exactly once, signed webhooks with retries, evaluations that grade every output, and artifacts that keep the results.",
 };
@@ -58,14 +58,14 @@ export default function AutomationFeaturePage() {
   }'
 
 # → 201 { "scheduleId": "sch_2ab…", "nextFire": "Mon 06:00 UTC" }
-# fires exactly once per tick — no doubles, no gaps`}
+# fires exactly once per tick: no doubles, no gaps`}
             </CodePane>
           </div>
         </StoryHero>
       </div>
 
       <BigStatement accentWords={["exactly-once", "grades", "signed"]}>
-        The most valuable work is the work that happens again — the 6am report, the nightly sweep, the weekly teardown. Swarms runs it on a schedule with exactly-once semantics, grades every output against a rubric, and delivers results over signed webhooks. Recurring work should not require a recurring human.
+        The most valuable work is the work that happens again: the 6am report, the nightly sweep, the weekly teardown. Swarms runs it on a schedule with exactly-once semantics, grades every output against a rubric, and delivers results over signed webhooks. Recurring work should not require a recurring human.
       </BigStatement>
 
       <section className="mx-auto max-w-6xl space-y-24 px-6 py-16 sm:space-y-32">
@@ -76,13 +76,13 @@ export default function AutomationFeaturePage() {
           visual={<ScheduleVisual accent="cyan" />}
         >
           <p>
-            A schedule can fire anything on the platform — a single agent, a 16-worker swarm, a
+            A schedule can fire anything on the platform: a single agent, a 16-worker swarm, a
             full market simulation. Each tick runs with <Em>exactly-once semantics: a redeployed
             worker or a flaky network never produces a duplicate run</Em>, and never drops one.
           </p>
           <p>
             Every tick is also a governed run. <Em>Each firing carries its own budget cap</Em>, so
-            the report that runs 260 mornings a year costs what you decided — 260 times.
+            the report that runs 260 mornings a year costs what you decided, 260 times.
           </p>
         </SplitRow>
 
@@ -114,7 +114,7 @@ X-Swarms-Signature: t=1768543200,v1=9f2c8a…
             A blip on your side delays delivery; it never loses it.
           </p>
           <p>
-            The output itself becomes an artifact — <Em>a durable result file with a retention
+            The output itself becomes an artifact: <Em>a durable result file with a retention
             policy</Em>, not a payload that vanishes with the response. Thursday’s report is still
             there when the question arrives in June.
           </p>
@@ -127,7 +127,7 @@ X-Swarms-Signature: t=1768543200,v1=9f2c8a…
           visual={
             <div className="rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-white via-white to-neutral-50 p-8 shadow-[0_1px_2px_rgb(0_0_0/0.03),0_16px_50px_-24px_rgb(0_0_0/0.15)]">
               <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">
-                evaluation — morning-report rubric
+                evaluation: morning-report rubric
               </p>
               <div className="mt-5 space-y-3">
                 {EVAL_ROWS.map((row) => (
@@ -151,12 +151,12 @@ X-Swarms-Signature: t=1768543200,v1=9f2c8a…
         >
           <p>
             Unattended work needs an unattended reviewer. Evaluations score every output with{" "}
-            <Em>an LLM judge grading against the rubric you wrote</Em> — sourcing, thresholds,
-            length, whatever “good” means for this job — and the scores accumulate into a trend.
+            <Em>an LLM judge grading against the rubric you wrote</Em>: sourcing, thresholds,
+            length, whatever “good” means for this job, and the scores accumulate into a trend.
           </p>
           <p>
-            When a score dips, you do not guess. <Em>Replay the run with overrides</Em> — a changed
-            prompt, a different input — against the original as a controlled comparison, and ship
+            When a score dips, you do not guess. <Em>Replay the run with overrides</Em>, a changed
+            prompt, a different input, against the original as a controlled comparison, and ship
             the fix to the next tick.
           </p>
         </SplitRow>
@@ -173,11 +173,11 @@ X-Swarms-Signature: t=1768543200,v1=9f2c8a…
         </Reveal>
         <RevealGroup className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2" stagger={0.06}>
           <Point accent="cyan" title="Mornings start finished">
-            The 6am swarm ran, the rubric passed, the webhook fired, the artifact filed — all
+            The 6am swarm ran, the rubric passed, the webhook fired, the artifact filed, all
             before the first person logs on.
           </Point>
           <Point accent="cyan" title="Quality becomes a metric">
-            Evaluation scores per run turn “is the automation still good?” into a chart — and a
+            Evaluation scores per run turn “is the automation still good?” into a chart, and a
             dip into a signal instead of a customer complaint.
           </Point>
           <Point accent="cyan" title="Failures announce themselves">

@@ -115,7 +115,7 @@ export function SpawnForm() {
         <label className="block space-y-1">
           <span className="text-sm font-medium">Context</span>
           <span className="block text-xs text-muted-foreground">
-            What your agent already knows — so the spawned worker isn&apos;t starting blind.
+            What your agent already knows, so the spawned worker isn&apos;t starting blind.
           </span>
           <textarea
             value={context}

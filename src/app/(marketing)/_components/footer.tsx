@@ -39,7 +39,7 @@ export function Footer() {
     <footer className="relative mt-24 overflow-hidden border-t border-neutral-100">
       <RevealGroup className="mx-auto grid max-w-5xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-5" stagger={0.05}>
         <div className="space-y-3">
-          <Link href="/" className="inline-flex items-center" aria-label="Swarms — home">
+          <Link href="/" className="inline-flex items-center" aria-label="Swarms home">
             <Image src="/logo.png" alt="Swarms" width={686} height={160} className="h-6 w-auto" />
           </Link>
           <p className="max-w-xs text-sm text-neutral-500">
@@ -78,7 +78,7 @@ export function Footer() {
 
       <div className="relative border-t border-neutral-100 bg-white">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-6 py-6 text-xs text-neutral-400 sm:flex-row">
-          <p>© {new Date().getFullYear()} Swarms — Agent Capability Cloud.</p>
+          <p>© {new Date().getFullYear()} Swarms. Agent Capability Cloud.</p>
           <p>Built for autonomous agents.</p>
         </div>
       </div>

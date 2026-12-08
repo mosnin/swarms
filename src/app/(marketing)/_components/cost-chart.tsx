@@ -54,7 +54,7 @@ export function CostChart() {
           </h2>
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-neutral-500">
             <span className="font-mono text-neutral-700">budgetUsd</span> reserves the ceiling atomically before
-            any worker runs. Every hold, charge, and release lands in an append-only ledger — this is what a
+            any worker runs. Every hold, charge, and release lands in an append-only ledger. This is what a
             real swarm&apos;s cumulative spend looks like against its cap.
           </p>
           <div className="mt-8 flex items-center gap-8">

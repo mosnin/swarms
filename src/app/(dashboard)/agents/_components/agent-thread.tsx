@@ -81,7 +81,7 @@ export function AgentThread({
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {initialMessages.length === 0 && (
           <p className="py-12 text-center text-sm text-muted-foreground">
-            No messages yet. Say something — the agent wakes, runs, and replies here.
+            No messages yet. Say something. The agent wakes, runs, and replies here.
           </p>
         )}
         {initialMessages.map((m) => (

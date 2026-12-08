@@ -74,7 +74,7 @@ export function OrgActions({ organizationId, status }: { organizationId: string;
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        placeholder="Reason (required, min 10 characters) — e.g. ToS violation ticket #123"
+        placeholder="Reason (required, min 10 characters), e.g. ToS violation ticket #123"
         rows={2}
         className="mt-3 w-full rounded-lg border bg-background p-2.5 text-sm outline-none placeholder:text-muted-foreground focus:border-foreground/25"
       />

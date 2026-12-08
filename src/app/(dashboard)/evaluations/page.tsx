@@ -39,7 +39,7 @@ export default async function EvaluationsPage() {
         <tbody>
           {evaluations.length === 0 && (
             <EmptyRow colSpan={7}>
-              No evaluations yet. Score a run against a rubric —{" "}
+              No evaluations yet. Score a run against a rubric,{" "}
               <Link href="/docs" className="underline hover:text-foreground">
                 see the docs
               </Link>{" "}
@@ -58,9 +58,9 @@ export default async function EvaluationsPage() {
               <TD>
                 <StatusPill status={e.status} />
               </TD>
-              <TD className="text-xs tabular-nums">{e.overallScore !== null ? `${e.overallScore}/100` : "—"}</TD>
+              <TD className="text-xs tabular-nums">{e.overallScore !== null ? `${e.overallScore}/100` : "None"}</TD>
               <TD className="text-xs">
-                {e.passed === null ? "—" : e.passed ? (
+                {e.passed === null ? "None" : e.passed ? (
                   <span className="text-emerald-600 dark:text-emerald-400">pass</span>
                 ) : (
                   <span className="text-red-500">fail</span>

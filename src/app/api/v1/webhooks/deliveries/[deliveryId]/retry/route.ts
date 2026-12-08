@@ -50,7 +50,7 @@ export async function POST(
     if (!delivery) throw Errors.notFound(`Delivery ${deliveryId} not found`);
 
     if (delivery.status === "delivered") {
-      throw Errors.conflict("Delivery already succeeded — retry not needed");
+      throw Errors.conflict("Delivery already succeeded, retry not needed");
     }
     if (delivery.status === "delivering") {
       throw Errors.conflict("Delivery is currently in progress");
