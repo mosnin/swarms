@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
  */
 type Tone = "green" | "blue" | "amber" | "red" | "slate";
 
-const TONE: Record<Tone, { dot: string; text: string; bg: string }> = {
-  green: { dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-300", bg: "bg-emerald-500/10" },
-  blue: { dot: "bg-blue-500", text: "text-blue-700 dark:text-blue-300", bg: "bg-blue-500/10" },
-  amber: { dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-300", bg: "bg-amber-500/10" },
-  red: { dot: "bg-red-500", text: "text-red-700 dark:text-red-300", bg: "bg-red-500/10" },
-  slate: { dot: "bg-slate-400", text: "text-slate-600 dark:text-slate-300", bg: "bg-slate-500/10" },
+const TONE: Record<Tone, { text: string; bg: string }> = {
+  green: { text: "text-emerald-700 dark:text-emerald-300", bg: "bg-emerald-500/10" },
+  blue: { text: "text-blue-700 dark:text-blue-300", bg: "bg-blue-500/10" },
+  amber: { text: "text-amber-700 dark:text-amber-300", bg: "bg-amber-500/10" },
+  red: { text: "text-red-700 dark:text-red-300", bg: "bg-red-500/10" },
+  slate: { text: "text-slate-600 dark:text-slate-300", bg: "bg-slate-500/10" },
 };
 
 const STATUS_TONE: Record<string, Tone> = {
@@ -41,7 +41,6 @@ function label(status: string): string {
 
 export function StatusPill({ status, className }: { status: string; className?: string }) {
   const tone = TONE[STATUS_TONE[status] ?? "slate"];
-  const pulse = status === "running" || status === "delivering";
   return (
     <span
       className={cn(
@@ -51,7 +50,6 @@ export function StatusPill({ status, className }: { status: string; className?: 
         className,
       )}
     >
-
       {label(status)}
     </span>
   );

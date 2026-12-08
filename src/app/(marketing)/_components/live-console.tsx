@@ -77,18 +77,18 @@ export function LiveConsole() {
 
         {/* Fan-out diagram */}
         <div className="mt-5 flex items-center justify-between px-1">
-          <Node label="you" lit filled />
+          <Node label="you" />
           <Connector lit={phase !== "request"} />
           <div className="flex flex-col gap-3">
             {WORKERS.map((w, i) => (
               <div key={w} className="flex items-center gap-2">
                 <Connector lit={litWorkers > i} short />
-                <Node label={w} lit={litWorkers > i} />
+                <Node label={w} />
               </div>
             ))}
           </div>
           <Connector lit={phase === "settled"} />
-          <Node label="merged" lit={phase === "settled"} filled />
+          <Node label="merged" />
         </div>
 
         {/* Response line */}
@@ -116,10 +116,9 @@ export function LiveConsole() {
   );
 }
 
-function Node({ label, lit, filled = false }: { label: string; lit: boolean; filled?: boolean }) {
+function Node({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center gap-1.5">
-
       <span className="font-mono text-[10px] text-neutral-400">{label}</span>
     </div>
   );
