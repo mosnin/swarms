@@ -1,6 +1,8 @@
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 
+import "@/app/reveal-06.css";
+
 import { AnnouncementBar } from "@/app/(marketing)/_components/announcement-bar";
 import { Footer } from "@/app/(marketing)/_components/footer";
 import { MarketingNav } from "@/app/(marketing)/_components/marketing-nav";
