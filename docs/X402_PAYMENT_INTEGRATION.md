@@ -44,10 +44,40 @@ job, so a retried request yields exactly one job, one receipt and one link:
 - A receipt funds at most one job (link primary key) and a job is funded by at
   most one receipt (unique `job_id`). A link that cannot be written rolls the
   job back with it.
+- Concurrent first requests on one key are serialized per `(org, key)` by a
+  transaction-scoped advisory lock taken before the provider is called, so
+  exactly one of them verifies and settles. The others wait, then return the
+  same job and receipt as a replay (201); nothing is charged
+  twice and the org gets one `payment` credit. The lock is held for at most one
+  provider call, which the facilitator client bounds with a 10 s timeout per
+  attempt. A unique violation that still reaches the API maps to `CONFLICT`
+  (409), never to a 500.
 - Reconciliation (`GET /api/admin/reconcile`) first repairs missing links from
   the stored idempotency key (`x402_payment_attempts.idempotency_key` =
   `jobs.idempotency_key`, same org), then reports any receipt that still funds
   no job as `receipt_without_job`.
+
+## Rejected paid jobs: the payment is retained
+
+Policy today: a paid job that needs approval and is then **rejected** keeps its
+payment. Nothing is refunded to the payer's wallet. The money is not lost to
+the org either: settlement already appended the `payment` credit to the org's
+ledger, and a rejected job never draws a hold or a charge, so the full amount
+stays in the org's balance and funds later work.
+
+The outcome is explicit and auditable:
+
+- `x402_payment_retentions` gets one append-only row per rejected paid job
+  (receipt, job, reason). The database refuses UPDATE and DELETE on it.
+- The audit log gets `payment.retained` (resource `payment_receipt`) and
+  `approval.rejected` carries the payment it retained.
+- The job log says the payment was retained and not refunded.
+- The job detail page and the payments list show the receipt as retained.
+
+No refund or credit entry is appended: the `payment` credit is already the
+exactly-once credit for this money, and a second one would count it twice.
+Refunding to the payer on chain is not built; see
+[`KNOWN_RISKS.md`](./KNOWN_RISKS.md) (KR-12).
 
 ## Configuration (env)
 

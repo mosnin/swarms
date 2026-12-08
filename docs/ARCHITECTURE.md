@@ -182,6 +182,9 @@ receipt_job_links    (receiptId PK, orgId, jobId UNIQUE, createdAt)  -- append-o
                       the job a receipt funds, written once in the job's own
                       transaction, joined on read; reconciliation repairs a
                       missing link from the shared idempotency key
+payment_retentions   (receiptId PK, orgId, jobId UNIQUE, reason, createdAt)
+                      -- append-only; the note that a paid job was rejected
+                      before it ran and its payment stays in the balance
 idempotency_keys     (id, orgId, scope, key, requestHash, responseRef,
                       state[in_flight|completed], createdAt, updatedAt,
                       expiresAt)

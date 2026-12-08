@@ -128,12 +128,47 @@ export function isRetryableCode(code: string): boolean {
   return DEFAULT_RETRYABLE[code as ErrorCode] ?? false;
 }
 
+/** Postgres SQLSTATE `unique_violation`. */
+const PG_UNIQUE_VIOLATION = "23505";
+
+/** A Postgres unique violation, with the constraint it hit when the driver names it. */
+export interface UniqueViolation {
+  constraint: string | null;
+}
+
 /**
- * Normalize an unknown thrown value into an {@link AppError}. Unknown errors
- * collapse to `INTERNAL` with a generic message so internals never leak.
+ * Recognize a Postgres unique violation in a thrown value, whichever driver
+ * raised it (postgres.js names the constraint `constraint_name`, PGlite
+ * `constraint`) and however deep a wrapper put it in the `cause` chain.
+ * Returns `null` for anything else.
+ */
+export function uniqueViolation(value: unknown): UniqueViolation | null {
+  let current: unknown = value;
+  for (let depth = 0; depth < 5 && current !== null && typeof current === "object"; depth += 1) {
+    const candidate = current as { code?: unknown; constraint?: unknown; constraint_name?: unknown; cause?: unknown };
+    if (candidate.code === PG_UNIQUE_VIOLATION) {
+      const name = candidate.constraint_name ?? candidate.constraint;
+      return { constraint: typeof name === "string" ? name : null };
+    }
+    current = candidate.cause;
+  }
+  return null;
+}
+
+/**
+ * Normalize an unknown thrown value into an {@link AppError}. A unique
+ * violation that no caller translated is a `CONFLICT` (the thing already
+ * exists), never a 500. Other unknown errors collapse to `INTERNAL` with a
+ * generic message so internals never leak.
  */
 export function toAppError(value: unknown): AppError {
   if (isAppError(value)) return value;
+  if (uniqueViolation(value)) {
+    return new AppError(ErrorCode.CONFLICT, "The resource already exists", {
+      details: { reason: "duplicate" },
+      cause: value,
+    });
+  }
   return new AppError(ErrorCode.INTERNAL, "Internal server error", { cause: value });
 }
 

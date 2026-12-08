@@ -93,6 +93,20 @@ status + evidence.
 - The sandbox interface collects + hashes artifacts; the scanner is a stub
   (moot until a real sandbox exists).
 
+### KR-12 — A rejected paid job keeps its payment (no refund to the payer)
+- **Policy**: when a paid job that needs approval is rejected, the payment is
+  retained. Settlement already credited it to the org's balance, and the
+  rejected job never drew a hold or a charge, so the amount stays available to
+  the org. Nothing is sent back to the payer's wallet.
+- **Evidence**: an append-only `x402_payment_retentions` row, a
+  `payment.retained` audit event, a job log line, and a "retained" marker on
+  the job detail page and the payments list
+  (`src/modules/approvals/approval-service.ts`,
+  `tests/integration/paid-rejection.test.ts`).
+- **Residual**: an agent that pays and is then rejected has no automatic way to
+  get its money back. An on-chain refund flow would need its own exactly-once
+  design; until then, operators handle refund requests by hand.
+
 ## Note on the queue
 
 The durable execution path does **not** depend on the in-memory queue: the

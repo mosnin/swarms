@@ -10,11 +10,11 @@
  * every read derives `jobId` by joining it ({@link receiptWithJobColumns}).
  */
 
-import { and, asc, eq, getTableColumns, isNull } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, isNull, ne, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
-import { ErrorCode, Errors, isAppError } from "@/lib/errors";
+import { ErrorCode, Errors, isAppError, uniqueViolation } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import type {
   PaymentAttemptRecord,
@@ -51,11 +51,19 @@ function toAttempt(row: typeof schema.x402PaymentAttempts.$inferSelect): Payment
 export const receiptWithJobColumns = {
   ...getTableColumns(schema.x402PaymentReceipts),
   jobId: schema.x402ReceiptJobLinks.jobId,
+  /** When the funded job was rejected and the payment retained (no refund), else null. */
+  retainedAt: schema.x402PaymentRetentions.createdAt,
+  /** The approver's rejection reason for a retained payment, if one was given. */
+  retentionReason: schema.x402PaymentRetentions.reason,
 };
 
-export type ReceiptWithJob = typeof schema.x402PaymentReceipts.$inferSelect & { jobId: string | null };
+export type ReceiptWithJob = typeof schema.x402PaymentReceipts.$inferSelect & {
+  jobId: string | null;
+  retainedAt: Date | null;
+  retentionReason: string | null;
+};
 
-/** `SELECT receipts LEFT JOIN links`: add `.where(...)` / `.orderBy(...)` as needed. */
+/** `SELECT receipts LEFT JOIN links LEFT JOIN retentions`: add `.where(...)` / `.orderBy(...)` as needed. */
 export function selectReceiptsWithJob(db: Db = getDb()) {
   return db
     .select(receiptWithJobColumns)
@@ -63,10 +71,14 @@ export function selectReceiptsWithJob(db: Db = getDb()) {
     .leftJoin(
       schema.x402ReceiptJobLinks,
       eq(schema.x402ReceiptJobLinks.receiptId, schema.x402PaymentReceipts.id),
+    )
+    .leftJoin(
+      schema.x402PaymentRetentions,
+      eq(schema.x402PaymentRetentions.receiptId, schema.x402PaymentReceipts.id),
     );
 }
 
-function toReceipt(row: ReceiptWithJob): PaymentReceiptRecord {
+function toReceipt(row: Omit<ReceiptWithJob, "retainedAt" | "retentionReason">): PaymentReceiptRecord {
   return {
     id: row.id,
     organizationId: row.organizationId,
@@ -88,7 +100,9 @@ export function dbPaymentStore(db: Db = getDb()): PaymentStore {
       // 'pending' attempt and settlePayment settles the SAME (org, key) binding.
       // A plain insert would violate x402_attempts_org_idem_uq on settle, so the
       // whole settlement path could never complete against the real store. On
-      // conflict, advance the existing attempt to the presented state.
+      // conflict, advance the existing attempt to the presented state, unless
+      // it is already settled: a challenge that races a settlement (or follows
+      // one) must never wind the settled record back to 'pending'.
       const row = (
         await db
           .insert(schema.x402PaymentAttempts)
@@ -122,31 +136,80 @@ export function dbPaymentStore(db: Db = getDb()): PaymentStore {
               settledAt: record.status === "settled" ? record.createdAt : null,
               updatedAt: record.createdAt,
             },
+            setWhere: ne(schema.x402PaymentAttempts.status, "settled"),
           })
           .returning()
       )[0];
-      if (!row) throw Errors.internal("Failed to insert payment attempt");
-      return toAttempt(row);
+      if (row) return toAttempt(row);
+
+      // The key's attempt is already settled and was left as it is.
+      const settled = await store.findAttemptByKey(record.organizationId, record.idempotencyKey);
+      if (!settled) throw Errors.internal("Failed to insert payment attempt");
+      if (record.status === "settled" && settled.binding !== record.binding) {
+        throw Errors.idempotencyConflict("Idempotency key was already paid for a different request");
+      }
+      return settled;
+    },
+
+    async findAttemptByKey(organizationId, idempotencyKey) {
+      const row = (
+        await db
+          .select()
+          .from(schema.x402PaymentAttempts)
+          .where(
+            and(
+              eq(schema.x402PaymentAttempts.organizationId, organizationId),
+              eq(schema.x402PaymentAttempts.idempotencyKey, idempotencyKey),
+            ),
+          )
+          .limit(1)
+      )[0];
+      return row ? toAttempt(row) : null;
+    },
+
+    async withPaymentLock(organizationId, idempotencyKey, fn) {
+      // A transaction-scoped advisory lock on the (org, key): a second
+      // settlement of the same key blocks here until the first commits, then
+      // reads its receipt. The lock is released with the transaction, so a
+      // crashed request never leaves it held. Holding the transaction across
+      // the provider call is bounded by the provider's own timeouts.
+      return db.transaction(async (tx) => {
+        const lockKey = `x402-settle:${organizationId}:${idempotencyKey}`;
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
+        return fn(dbPaymentStore(tx as Db));
+      });
     },
 
     async insertReceipt(record) {
-      const row = (
-        await db
-          .insert(schema.x402PaymentReceipts)
-          .values({
-            id: record.id,
-            organizationId: record.organizationId,
-            paymentAttemptId: record.paymentAttemptId,
-            amountMinor: record.amountMinor,
-            currency: record.currency,
-            txRef: record.txRef,
-            binding: record.binding,
-            providerRef: record.providerRef,
-            issuedAt: record.createdAt,
-            createdAt: record.createdAt,
-          })
-          .returning()
-      )[0];
+      let row: typeof schema.x402PaymentReceipts.$inferSelect | undefined;
+      try {
+        row = (
+          await db
+            .insert(schema.x402PaymentReceipts)
+            .values({
+              id: record.id,
+              organizationId: record.organizationId,
+              paymentAttemptId: record.paymentAttemptId,
+              amountMinor: record.amountMinor,
+              currency: record.currency,
+              txRef: record.txRef,
+              binding: record.binding,
+              providerRef: record.providerRef,
+              issuedAt: record.createdAt,
+              createdAt: record.createdAt,
+            })
+            .returning()
+        )[0];
+      } catch (error) {
+        // The only unique key a new receipt can hit is (org, txRef): another
+        // request recorded this settlement reference first.
+        if (uniqueViolation(error)) {
+          throw Errors.conflict("Payment settlement reference has already been used", {
+            reason: "txref_reused",
+          });
+        }
+        throw error;
+      }
       if (!row) throw Errors.internal("Failed to insert payment receipt");
       // The job a receipt funds is never a column on the receipt. When the
       // caller already knows it, record it as the link fact right away.
@@ -255,6 +318,27 @@ export async function findReceiptForJob(
       .limit(1)
   )[0];
   return row ? toReceipt(row) : null;
+}
+
+/**
+ * Record that a receipt's payment is retained because the job it funded was
+ * rejected before it ran. Append-only and exactly-once: the receipt id is the
+ * primary key and the job id is unique, so a repeated or concurrent call
+ * inserts nothing. Returns true when this call wrote the note. Call it in the
+ * rejection's transaction so the note and the cancelled job commit together.
+ */
+export async function recordPaymentRetained(
+  receipt: Pick<PaymentReceiptRecord, "id" | "organizationId">,
+  jobId: string,
+  reason: string | null,
+  db: Db = getDb(),
+): Promise<boolean> {
+  const inserted = await db
+    .insert(schema.x402PaymentRetentions)
+    .values({ receiptId: receipt.id, organizationId: receipt.organizationId, jobId, reason })
+    .onConflictDoNothing()
+    .returning({ receiptId: schema.x402PaymentRetentions.receiptId });
+  return inserted.length > 0;
 }
 
 /**

@@ -78,6 +78,19 @@ export interface PaymentStore {
    * that already funds a different job is a conflict.
    */
   bindReceiptToJob(receiptId: string, jobId: string): Promise<void>;
+  /** The payment attempt recorded for an (org, idempotency key), if any. */
+  findAttemptByKey(organizationId: string, idempotencyKey: string): Promise<PaymentAttemptRecord | null>;
+  /**
+   * Run `fn` while holding the settlement lock for one (org, idempotency key),
+   * with a store whose writes commit together when `fn` returns. Settlements
+   * of the same key run one at a time, so a concurrent loser sees the winner's
+   * receipt and never presents its own proof to the provider.
+   */
+  withPaymentLock<T>(
+    organizationId: string,
+    idempotencyKey: string,
+    fn: (store: PaymentStore) => Promise<T>,
+  ): Promise<T>;
 }
 
 /** Build a 402 challenge for a binding and persist the pending attempt. */
@@ -120,6 +133,14 @@ export interface SettleResult {
 /**
  * Verify and settle a presented proof for a binding. Enforces idempotent replay
  * and txRef single-use. Throws typed errors on every failure path.
+ *
+ * Concurrency: everything from the replay re-check to the receipt insert runs
+ * under the store's settlement lock for the binding's (org, idempotency key).
+ * Two first requests for one key (the same proof sent twice, or two different
+ * proofs) therefore settle once: the loser waits, finds the winner's receipt
+ * and returns it as a replay without calling the provider, so it is charged
+ * nothing. The ledger credit is appended after the lock and is exactly-once on
+ * its own (see {@link ensurePaymentCredit}).
  */
 export async function settlePayment(
   store: PaymentStore,
@@ -146,58 +167,76 @@ export async function settlePayment(
     throw Errors.paymentRequired("Payment is not bound to this request", { reason: "binding_mismatch" });
   }
 
-  // (3) A settlement reference can fund at most one binding.
-  const existingForTx = await store.findReceiptByTxRef(binding.organizationId, proof.txRef);
-  if (existingForTx) {
-    throw Errors.conflict("Payment settlement reference has already been used", {
-      reason: "txref_reused",
-    });
-  }
+  const result = await store.withPaymentLock(
+    binding.organizationId,
+    binding.idempotencyKey,
+    async (locked): Promise<SettleResult> => {
+      // A concurrent request for this key settled while this one waited.
+      const raced = await locked.findReceiptByBinding(binding.organizationId, digest);
+      if (raced) return { receipt: raced, replay: true };
 
-  // Reconstruct the challenge for verification (amount/nonce/binding bound).
-  const requirements = provider.challenge(binding, proof.nonce, digest);
-  const verification = await provider.verify(proof, requirements);
-  if (!verification.ok) {
-    throw Errors.paymentRequired("Payment verification failed", { reason: verification.reason });
-  }
+      // The key was already paid for a different request (another price or
+      // model): never take a second payment for it.
+      const prior = await locked.findAttemptByKey(binding.organizationId, binding.idempotencyKey);
+      if (prior && prior.status === "settled" && prior.binding !== digest) {
+        throw Errors.idempotencyConflict("Idempotency key was already paid for a different request");
+      }
 
-  const now = clock.now();
-  const attempt = await store.insertAttempt({
-    id: newId(IdPrefix.paymentAttempt),
-    organizationId: binding.organizationId,
-    jobId: null,
-    idempotencyKey: binding.idempotencyKey,
-    amountMinor: binding.amountMinor,
-    currency: binding.currency,
-    scheme: proof.scheme,
-    nonce: proof.nonce,
-    binding: digest,
-    status: "settled",
-    challenge: requirements,
-    proof,
-    providerRef: verification.providerRef ?? null,
-    createdAt: now,
-  });
+      // (3) A settlement reference can fund at most one binding.
+      const existingForTx = await locked.findReceiptByTxRef(binding.organizationId, proof.txRef);
+      if (existingForTx) {
+        throw Errors.conflict("Payment settlement reference has already been used", {
+          reason: "txref_reused",
+        });
+      }
 
-  const receipt = await store.insertReceipt({
-    id: newId(IdPrefix.paymentReceipt),
-    organizationId: binding.organizationId,
-    jobId: null,
-    paymentAttemptId: attempt.id,
-    amountMinor: binding.amountMinor,
-    currency: binding.currency,
-    txRef: verification.txRef,
-    binding: digest,
-    providerRef: verification.providerRef ?? null,
-    createdAt: now,
-  });
+      // Reconstruct the challenge for verification (amount/nonce/binding bound).
+      const requirements = provider.challenge(binding, proof.nonce, digest);
+      const verification = await provider.verify(proof, requirements);
+      if (!verification.ok) {
+        throw Errors.paymentRequired("Payment verification failed", { reason: verification.reason });
+      }
+
+      const now = clock.now();
+      const attempt = await locked.insertAttempt({
+        id: newId(IdPrefix.paymentAttempt),
+        organizationId: binding.organizationId,
+        jobId: null,
+        idempotencyKey: binding.idempotencyKey,
+        amountMinor: binding.amountMinor,
+        currency: binding.currency,
+        scheme: proof.scheme,
+        nonce: proof.nonce,
+        binding: digest,
+        status: "settled",
+        challenge: requirements,
+        proof,
+        providerRef: verification.providerRef ?? null,
+        createdAt: now,
+      });
+
+      const receipt = await locked.insertReceipt({
+        id: newId(IdPrefix.paymentReceipt),
+        organizationId: binding.organizationId,
+        jobId: null,
+        paymentAttemptId: attempt.id,
+        amountMinor: binding.amountMinor,
+        currency: binding.currency,
+        txRef: verification.txRef,
+        binding: digest,
+        providerRef: verification.providerRef ?? null,
+        createdAt: now,
+      });
+      return { receipt, replay: false };
+    },
+  );
 
   // Record inbound funds in the append-only ledger so balances reflect money
   // paid IN (not just charges out) and reconciliation finds a matching credit
-  // for every receipt.
-  await ensurePaymentCredit(ledger, receipt, clock);
+  // for every receipt. Idempotent, so the replay path heals a missing credit.
+  await ensurePaymentCredit(ledger, result.receipt, clock);
 
-  return { receipt, replay: false };
+  return result;
 }
 
 /**

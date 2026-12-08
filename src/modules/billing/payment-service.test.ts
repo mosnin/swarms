@@ -58,6 +58,23 @@ class InMemoryPaymentStore implements PaymentStore {
     if (existing === undefined) this.links.set(receiptId, jobId);
     else if (existing !== jobId) throw new Error("receipt already funds another job");
   }
+  async findAttemptByKey(organizationId: string, idempotencyKey: string) {
+    const matches = this.attempts.filter((a) => a.organizationId === organizationId && a.idempotencyKey === idempotencyKey);
+    return matches.find((a) => a.status === "settled") ?? matches.at(-1) ?? null;
+  }
+  // Mirrors the advisory lock: settlements of one (org, key) run one at a time.
+  private readonly locks = new Map<string, Promise<unknown>>();
+  async withPaymentLock<T>(
+    organizationId: string,
+    idempotencyKey: string,
+    fn: (s: PaymentStore) => Promise<T>,
+  ): Promise<T> {
+    const key = `${organizationId}:${idempotencyKey}`;
+    const previous = this.locks.get(key) ?? Promise.resolve();
+    const run: Promise<T> = previous.catch(() => undefined).then(() => fn(this));
+    this.locks.set(key, run);
+    return run;
+  }
 }
 
 const clock = fixedClock(new Date("2026-04-01T00:00:00Z"));
@@ -164,6 +181,38 @@ describe("settlePayment", () => {
     await expect(
       settlePayment(store, provider, ledger, otherBinding, validProof(otherBinding, "0xshared_tx"), clock),
     ).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("concurrent settlements of one key verify once; the losers replay the winner's receipt", async () => {
+    let verified = 0;
+    const counting = {
+      scheme: provider.scheme,
+      challenge: provider.challenge.bind(provider),
+      async verify(...args: Parameters<typeof provider.verify>) {
+        await new Promise((r) => setTimeout(r, 5));
+        verified += 1;
+        return provider.verify(...args);
+      },
+    };
+    const results = await Promise.all([
+      settlePayment(store, counting, ledger, binding, validProof(binding, "0xtx_race_a"), clock),
+      settlePayment(store, counting, ledger, binding, validProof(binding, "0xtx_race_b"), clock),
+      settlePayment(store, counting, ledger, binding, validProof(binding, "0xtx_race_a"), clock),
+    ]);
+    expect(verified).toBe(1);
+    expect(new Set(results.map((r) => r.receipt.id)).size).toBe(1);
+    expect(results.filter((r) => !r.replay)).toHaveLength(1);
+    expect(store.receipts).toHaveLength(1);
+    expect(ledger.entries.filter((e) => e.kind === "payment")).toHaveLength(1);
+  });
+
+  it("refuses to take a second payment for a key already paid under another binding", async () => {
+    await settlePayment(store, provider, ledger, binding, validProof(), clock);
+    const repriced = { ...binding, amountMinor: 900 };
+    await expect(
+      settlePayment(store, provider, ledger, repriced, validProof(repriced, "0xtx_second_1"), clock),
+    ).rejects.toMatchObject({ code: "IDEMPOTENCY_CONFLICT" });
+    expect(store.receipts).toHaveLength(1);
   });
 
   it("rejects an unverifiable proof (bad scheme)", async () => {

@@ -152,6 +152,36 @@ export const x402ReceiptJobLinks = pgTable(
   ],
 );
 
+/**
+ * The note that a payment was retained: the job it funded was rejected at
+ * approval and never ran, and the payment is not refunded. Its `payment`
+ * ledger credit (appended at settlement) stays in the org's balance; this row
+ * is the explicit record of that outcome. Append-only and written once per
+ * receipt (the primary key) and per job (a unique index), in the rejection's
+ * own transaction; reads derive it by joining.
+ */
+export const x402PaymentRetentions = pgTable(
+  "x402_payment_retentions",
+  {
+    receiptId: text("receipt_id")
+      .primaryKey()
+      .references(() => x402PaymentReceipts.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "restrict" }),
+    /** The rejection reason the approver gave, if any. */
+    reason: text("reason"),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("x402_payment_retentions_job_uq").on(table.jobId),
+    index("x402_payment_retentions_org_idx").on(table.organizationId),
+  ],
+);
+
 export const budgets = pgTable(
   "budgets",
   {

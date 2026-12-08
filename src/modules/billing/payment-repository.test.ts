@@ -64,11 +64,13 @@ describe("dbPaymentStore: receipts are append-only", () => {
     const methods = Object.keys(dbPaymentStore(db)).sort();
     expect(methods).toEqual([
       "bindReceiptToJob",
+      "findAttemptByKey",
       "findReceiptByBinding",
       "findReceiptByTxRef",
       "insertAttempt",
       "insertReceipt",
-    ]);
+      "withPaymentLock",
+    ].sort());
     expect(methods.filter((m) => /update|delete|patch|set/i.test(m))).toEqual([]);
   });
 

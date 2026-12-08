@@ -115,6 +115,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ jobI
 
       {receipt && (
         <Section title="Payment receipt">
+          {receipt.retainedAt && (
+            <p className="text-sm text-muted-foreground">
+              Retained: the job was rejected before it ran. The payment is not refunded.
+            </p>
+          )}
           <Json label="" value={redact(receipt)} />
         </Section>
       )}

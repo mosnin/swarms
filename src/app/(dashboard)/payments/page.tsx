@@ -1,6 +1,7 @@
 import { SignInNotice } from "@/app/(dashboard)/_components/sign-in-notice";
 import { Id } from "@/components/ui/id";
 import { PageHeader } from "@/components/ui/page-header";
+import { StatusPill } from "@/components/ui/status-pill";
 import { DataTable, EmptyRow, TD, TH, THead, TR } from "@/components/ui/table";
 import { format } from "@/lib/money";
 import { tryCurrentContext } from "@/modules/identity/current";
@@ -37,7 +38,10 @@ export default async function PaymentsPage() {
               </TD>
               <TD className="text-xs tabular-nums">{format({ amountMinor: r.amountMinor, currency: r.currency })}</TD>
               <TD className="text-xs">
-                {r.jobId ? <Id value={r.jobId} href={`/jobs/${r.jobId}`} /> : "—"}
+                <span className="inline-flex items-center gap-2">
+                  {r.jobId ? <Id value={r.jobId} href={`/jobs/${r.jobId}`} /> : "—"}
+                  {r.retainedAt && <StatusPill status="retained" />}
+                </span>
               </TD>
               <TD className="text-xs text-muted-foreground">
                 <Id value={r.txRef} />

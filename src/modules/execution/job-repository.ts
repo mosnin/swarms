@@ -114,10 +114,12 @@ export function dbJobStore(db: Db = getDb()): JobStore {
             costCurrency: record.costCurrency,
             queuedAt: record.queuedAt,
           })
+          // A concurrent insert of the same (org, key) waits for the other
+          // transaction, then inserts nothing; the caller reads the winner.
+          .onConflictDoNothing({ target: [schema.jobs.organizationId, schema.jobs.idempotencyKey] })
           .returning()
       )[0];
-      if (!inserted) throw Errors.internal("Failed to insert job");
-      return toJobRecord(inserted);
+      return inserted ? toJobRecord(inserted) : null;
     },
     async findById(id) {
       const row = (await db.select().from(schema.jobs).where(eq(schema.jobs.id, id)).limit(1))[0];

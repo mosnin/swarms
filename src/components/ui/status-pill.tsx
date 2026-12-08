@@ -29,6 +29,7 @@ const STATUS_TONE: Record<string, Tone> = {
   failed: "red",
   error: "red",
   cancelled: "slate",
+  retained: "slate",
   canceled: "slate",
   revoked: "slate",
 };

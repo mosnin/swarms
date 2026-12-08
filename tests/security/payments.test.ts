@@ -51,6 +51,12 @@ class Store implements PaymentStore {
     return this.receipts.find((r) => r.organizationId === org && r.txRef === tx) ?? null;
   }
   async bindReceiptToJob() {}
+  async findAttemptByKey(org: string, key: string) {
+    return this.attempts.find((a) => a.organizationId === org && a.idempotencyKey === key && a.status === "settled") ?? null;
+  }
+  async withPaymentLock<T>(_org: string, _key: string, fn: (s: PaymentStore) => Promise<T>): Promise<T> {
+    return fn(this);
+  }
 }
 
 const provider = new MockPaymentProvider("0xPAYTO");

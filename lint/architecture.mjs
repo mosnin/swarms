@@ -14,6 +14,7 @@ const APPEND_ONLY = [
   "usageLedgerEntries",
   "x402PaymentReceipts",
   "x402ReceiptJobLinks",
+  "x402PaymentRetentions",
   "auditEvents",
   "adminAuditLog",
 ];
