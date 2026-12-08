@@ -79,7 +79,6 @@ export function FanOutVisual({ accent = "blue" as Accent }) {
                 transition={{ duration: 0.4, delay: i * 0.06, ease: EASE }}
                 className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-1.5"
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${phase >= 2 ? "bg-emerald-500" : a.dot} transition-colors duration-300`} />
                 <span className="font-mono text-[11px] text-neutral-600">{w}</span>
                 <span className="ml-auto font-mono text-[10px] text-neutral-400">
                   {phase < 2 ? "running" : "done"}
@@ -233,7 +232,7 @@ export function ApprovalVisual({ accent = "rose" as Accent }) {
             transition={{ duration: 0.4, ease: EASE }}
             className={`flex items-center gap-2.5 rounded-lg ${a.bg} px-3.5 py-2.5`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${a.dot} ${phase === 1 ? "animate-pulse" : ""}`} />
+
             <span className={`font-mono text-[11px] font-medium ${a.text}`}>
               {phase < 2 ? "held for approval — nothing sent" : "approved by dana@ — released"}
             </span>
@@ -243,7 +242,7 @@ export function ApprovalVisual({ accent = "rose" as Accent }) {
             transition={{ duration: 0.4, ease: EASE }}
             className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+
             <span className="font-mono text-[11px] text-neutral-600">executed · logged to the audit trail</span>
           </motion.div>
         </div>
@@ -356,7 +355,7 @@ export function ExtractionVisual({ accent = "emerald" as Accent }) {
                 transition={{ duration: 0.45, delay: i * 0.07, ease: EASE }}
                 className="flex h-6 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2"
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} />
+
                 <span className="h-1.5 flex-1 rounded-full bg-neutral-100" />
                 <span className="h-1.5 w-8 rounded-full bg-neutral-100" />
               </motion.div>

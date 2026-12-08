@@ -124,9 +124,7 @@ export default async function AdminOverviewPage() {
               .sort((a, b) => b[1] - a[1])
               .map(([status, n]) => (
                 <div key={status} className="flex items-center gap-3">
-                  <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${STATUS_TONE[status] ?? "bg-slate-400"}`}
-                  />
+
                   <span className="w-36 shrink-0 text-sm text-muted-foreground">
                     {STATUS_LABEL[status] ?? status}
                   </span>

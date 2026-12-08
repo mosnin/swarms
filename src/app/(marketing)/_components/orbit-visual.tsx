@@ -66,7 +66,7 @@ export function OrbitVisual({ accent = "violet" as Accent, className = "" }: { a
           >
             <div className="animate-spin-slow -translate-x-1/2 -translate-y-1/2" style={{ animationDirection: "reverse" }}>
               <div className="flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2 py-1 shadow-sm">
-                <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} />
+
                 <span className="font-mono text-[9px] text-neutral-500">w{i + 1}</span>
               </div>
             </div>
@@ -83,7 +83,7 @@ export function OrbitVisual({ accent = "violet" as Accent, className = "" }: { a
             style={{ left: `${(n.x / 300) * 100}%`, top: `${(n.y / 300) * 100}%` }}
           >
             <div className="animate-spin-slower -translate-x-1/2 -translate-y-1/2" style={{ animationDirection: "normal" }}>
-              <span className={`block h-2.5 w-2.5 rounded-full ${a.dot} shadow-sm`} style={{ opacity: 0.75 }} />
+
             </div>
           </div>
         ))}

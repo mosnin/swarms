@@ -23,6 +23,7 @@ Capability Cloud*). Read the design docs before changing anything:
 - **Icons are Jiggicons** (`jiggicons.icons.json`, built by `scripts/sync-jiggicons.mjs`;
   the output folder is gitignored because the paid drawings may never be committed here).
   No other icon library, and no sparkle or lightning icons or emoji.
+- **No dots.** The only acceptable dot shows whether a human is online, plus when they were last online. No status, unread, live, recording, bullet or decorative dots and no ping or pulse animations: use a word, a count, or nothing. `npm run lint:arch` (`no-dots`) enforces it.
 - **No toy placeholder architecture** unless explicitly marked `// LOCAL DEV ADAPTER`.
 
 ## Data & money rules

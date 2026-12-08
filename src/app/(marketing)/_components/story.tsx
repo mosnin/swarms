@@ -59,7 +59,7 @@ export function StoryHero({
           transition={{ duration: 0.5, ease: EASE }}
           className={`inline-flex items-center gap-2 rounded-full ${a.bg} px-3.5 py-1.5 text-xs font-medium ${a.text}`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} />
+
           {eyebrow}
         </motion.p>
 
@@ -201,14 +201,7 @@ export function Scene({
   return (
     <div className="relative grid items-center gap-10 md:grid-cols-2 md:gap-16">
       {/* Time-dot on the spine (desktop): lights as the scene enters. */}
-      <motion.span
-        aria-hidden
-        initial={{ scale: 0, opacity: 0 }}
-        whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: true, margin: "-30% 0px -30% 0px" }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className={`absolute -left-[45px] top-1.5 hidden h-2.5 w-2.5 rounded-full ${a.dot} ring-4 ring-white lg:block`}
-      />
+
       <Reveal direction={flip ? "right" : "left"} className={flip ? "md:order-2" : ""}>
         <p className={`font-mono text-xs font-medium uppercase tracking-widest ${a.text}`}>
           {time}
@@ -388,9 +381,7 @@ export function CodePane({ label, children }: { label: string; children: string 
   return (
     <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)]">
       <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+
         <span className="ml-2 font-mono text-[11px] text-neutral-500">{label}</span>
         <button
           type="button"

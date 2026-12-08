@@ -44,6 +44,15 @@ const BANNED_EMOJI = [0x2728, 0x26a1, 0x1fa84, 0x1f31f, 0x1f4ab].map((c) =>
 const config = {
   rules: [
     {
+      id: "no-dots",
+      doc: 'CLAUDE.md, Engineering rules: "No dots or pulsing dots. The only acceptable dot shows whether a human is online (and when they were last online). Use a word, a count, or nothing."',
+      files: ["src/**/*.{tsx,css}"],
+      // Human presence is the one allowed dot, and never for an agent.
+      exclude: [...TESTS],
+      pattern: /(?![^"`\n]*(?:transition-transform|translate-x))(?<![\w-])(?:size-(?:0\.5|0\.75|1|1\.5|2|2\.5|3)|h-(?:1|1\.5|2|2\.5|3) w-(?:1|1\.5|2|2\.5|3))(?![\w./-])[^"`\n]*\brounded-full\b|\brounded-full\b[^"`\n]*(?<![\w-])size-(?:0\.5|0\.75|1|1\.5|2|2\.5|3)(?![\w./-])|animate-ping/,
+      message: "dots are for human presence only; use a word, a count, or nothing",
+    },
+    {
       id: "no-prisma",
       doc: 'CLAUDE.md, Engineering rules: "Drizzle ORM for schema + migrations (no Prisma in this repo)."',
       files: [...RUNTIME, "scripts/**/*.{ts,mjs,js}", "**/schema.prisma", "package.json"],

@@ -64,8 +64,7 @@ export function Hero() {
           className="mb-7 inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/70 px-3.5 py-1.5 text-[13px] font-medium text-neutral-600 shadow-sm backdrop-blur"
         >
           <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-75" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-violet-500" />
+
           </span>
           Agent Capability Cloud
         </motion.div>

@@ -51,7 +51,7 @@ export function StatusPill({ status, className }: { status: string; className?: 
         className,
       )}
     >
-      <span className={cn("h-1.5 w-1.5 rounded-full", tone.dot, pulse && "animate-pulse")} aria-hidden />
+
       {label(status)}
     </span>
   );
