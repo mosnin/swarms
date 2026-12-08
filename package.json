@@ -31,6 +31,7 @@
     "db:seed": "tsx src/lib/db/seed.ts"
   },
   "dependencies": {
+    "@number-flow/react": "^0.6.2",
     "@openai/agents": "^0.11.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SignInNotice } from "@/app/(dashboard)/_components/sign-in-notice";
 import { SwarmLive } from "@/app/(dashboard)/swarms/[swarmRunId]/_components/swarm-live";
 import { Card } from "@/components/ui/card";
+import { LiveMoney } from "@/components/number-flow/LiveMoney";
 import { StatusPill } from "@/components/ui/status-pill";
 import { DataTable, TD, TH, THead, TR } from "@/components/ui/table";
 import { format } from "@/lib/money";
@@ -47,7 +48,7 @@ export default async function SwarmDetailPage({
       </header>
 
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Meta label="Total cost" value={format({ amountMinor: run.costMinor, currency: run.costCurrency })} />
+        <Meta label="Total cost" value={<LiveMoney money={{ amountMinor: run.costMinor, currency: run.costCurrency }} />} />
         <Meta label="Agents" value={String(run.agents.length)} />
         <Meta label="Run id" value={run.id} mono />
       </dl>
@@ -106,7 +107,7 @@ export default async function SwarmDetailPage({
   );
 }
 
-function Meta({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function Meta({ label, value, mono }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <Card className="p-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
