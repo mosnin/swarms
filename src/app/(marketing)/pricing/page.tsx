@@ -6,8 +6,13 @@ import { CtaBand } from "@/app/(marketing)/_components/cta-band";
 import { Reveal, RevealGroup } from "@/app/(marketing)/_components/reveal";
 import { Comparison } from "@/app/(marketing)/pricing/_components/comparison";
 import { CostCalculator } from "@/app/(marketing)/pricing/_components/cost-calculator";
+import { Checkmark } from "@/components/jiggicons";
+import { PaidIcon, isDrawn } from "@/components/paid-icon";
 
 export const metadata: Metadata = { title: "Pricing | Swarms" };
+
+/** List checks are part of the template only when the build has the drawing. */
+const checked = isDrawn(Checkmark);
 
 const TIERS = [
   {
@@ -119,8 +124,9 @@ export default function PricingPage() {
               </Link>
               <ul className="mt-6 space-y-2.5">
                 {t.features.map((f) => (
-                  <li key={f} className="text-sm text-neutral-500">
-                    {f}
+                  <li key={f} className={`text-sm text-neutral-500 ${checked ? "flex gap-2.5" : ""}`}>
+                    <PaidIcon icon={Checkmark} className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" animate="none" />
+                    <span>{f}</span>
                   </li>
                 ))}
               </ul>

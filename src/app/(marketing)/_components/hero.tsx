@@ -7,6 +7,8 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { Aurora } from "@/app/(marketing)/_components/aurora";
 import { LiveConsole } from "@/app/(marketing)/_components/live-console";
 import { Magnetic } from "@/app/(marketing)/_components/magnetic";
+import { ArrowRight } from "@/components/jiggicons";
+import { PaidIcon } from "@/components/paid-icon";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -100,6 +102,7 @@ export function Hero() {
               className="group inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 text-sm font-medium text-white shadow-[0_1px_1px_rgb(0_0_0/0.1),0_12px_24px_-8px_rgb(0_0_0/0.35)] transition-transform active:scale-[0.97]"
             >
               Get started free
+              <PaidIcon icon={ArrowRight} className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </Magnetic>
           <Magnetic>

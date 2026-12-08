@@ -17,12 +17,15 @@
  * page, prose is light-weight neutral-600 with medium neutral-950 emphasis.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useInView, useMotionValueEvent, useScroll } from "motion/react";
+import type { JiggiconHandle } from "jiggicons-react";
 
 import { Reveal } from "@/app/(marketing)/_components/reveal";
 import { ACCENT, type Accent } from "@/app/(marketing)/_lib/site-map";
+import { Checkmark } from "@/components/jiggicons";
+import { PaidIcon, isDrawn } from "@/components/paid-icon";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -328,8 +331,13 @@ export function Em({ children }: { children: React.ReactNode }) {
   return <span className="font-medium text-neutral-950">{children}</span>;
 }
 
-/** A point in a benefits list: a heavy title over its explanation. */
+/**
+ * A point in a benefits list. Licensed builds draw the template's check,
+ * which plays once as it scrolls into view; without the drawing it is a heavy
+ * title over its explanation.
+ */
 export function Point({
+  accent,
   title,
   children,
 }: {
@@ -337,10 +345,30 @@ export function Point({
   title: string;
   children: React.ReactNode;
 }) {
+  const a = ACCENT[accent];
+  const row = useRef<HTMLDivElement | null>(null);
+  const check = useRef<JiggiconHandle | null>(null);
+  const inView = useInView(row, { once: true, margin: "-15% 0px" });
+  useEffect(() => {
+    if (inView) check.current?.play();
+  }, [inView]);
+  if (!isDrawn(Checkmark)) {
+    return (
+      <div>
+        <p className="text-[15px] font-medium text-neutral-950">{title}</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-500">{children}</p>
+      </div>
+    );
+  }
   return (
-    <div>
-      <p className="text-[15px] font-medium text-neutral-950">{title}</p>
-      <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-500">{children}</p>
+    <div ref={row} className="group">
+      <div className="flex items-center gap-2.5">
+        <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${a.bg} ${a.text}`}>
+          <PaidIcon ref={check} icon={Checkmark} className="h-2.5 w-2.5" animate="none" />
+        </span>
+        <p className="text-[15px] font-medium text-neutral-950">{title}</p>
+      </div>
+      <p className="mt-1.5 pl-[30px] text-[15px] leading-relaxed text-neutral-500">{children}</p>
     </div>
   );
 }

@@ -43,7 +43,8 @@ const storedKey = () => {
 };
 const licensed = Boolean(process.env.JIGGICONS_LICENSE_KEY?.trim()) || storedKey();
 const stamp = join(dir, ".jiggicons-stamp");
-const wanted = JSON.stringify({ ids, variants, runtime, licensed });
+// Bump `output` when what this script writes changes, so existing builds regenerate.
+const wanted = JSON.stringify({ output: 2, ids, variants, runtime, licensed });
 if (existsSync(stamp) && readFileSync(stamp, "utf8") === wanted) process.exit(0);
 
 rmSync(dir, { recursive: true, force: true });
@@ -85,7 +86,8 @@ if (licensed) {
     "    );",
     "  },",
     ");",
-    "const Placeholder = Shape as unknown as JiggiconComponent;",
+    "// The marker is how <PaidIcon> knows a drawing is missing: licensing is read from this output, never from the key.",
+    "const Placeholder = Object.assign(Shape, { jiggiconsPlaceholder: true as const }) as unknown as JiggiconComponent;",
     "",
   ];
   for (const id of ids) {

@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 
 import { FeatureIcon } from "@/app/(marketing)/_components/feature-icons";
+import { ChevronDown } from "@/components/jiggicons";
+import { PaidIcon } from "@/components/paid-icon";
 import { ACCENT, FEATURES, USE_CASES, type SitePage } from "@/app/(marketing)/_lib/site-map";
 
 type MenuKey = "features" | "use-cases" | null;
@@ -317,6 +319,10 @@ function MenuButton({
       }`}
     >
       {label}
+      <PaidIcon
+        icon={ChevronDown}
+        className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      />
     </button>
   );
 }
@@ -383,6 +389,10 @@ function MobileSection({
         className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
       >
         {title}
+        <PaidIcon
+          icon={ChevronDown}
+          className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
       <AnimatePresence initial={false}>
         {open && (
