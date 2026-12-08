@@ -73,8 +73,10 @@ No critical blocker exists for **beta** (testnet, trusted users).
 > addressed in code during this pass. They are retained here with **RESOLVED**
 > status and evidence.
 
-- **H-1 — RESOLVED** Rate limiting added (token bucket) on `execute`,
-  `execute-paid`, `swarms/run`, `connectors/call`. Evidence:
+- **H-1 — RESOLVED** Rate limiting added (token bucket) on the spawn and job
+  routes, the paid spawn (`POST /api/v1/spawn/paid`), swarms, and
+  `connectors/call` (rules `execute`, `executePaid`, `swarmRun`,
+  `connectorCall` in `src/server/ratelimit/enforce.ts`). Evidence:
   `src/server/ratelimit/*`, `tokenBucket.test.ts`. Residual: single-instance only
   (distributed needs a shared store) — downgraded to KR-3 (medium).
 - **H-2 — RESOLVED** Multi-worker claiming via `SELECT ... FOR UPDATE SKIP
@@ -118,8 +120,11 @@ SKIP LOCKED claim, signed webhook delivery + retry, Postgres rate limiting, and
 ledger reconciliation (clean + injected drift).
 
 Remaining gaps (smaller): explicit API route-handler tests (401/403/400) at the
-HTTP layer, and `executePaidSkill` / `runSwarm` full integration paths (their
-cores + the free-execution DB path are covered).
+HTTP layer, and a full `runSwarm` integration path (its core + the
+free-execution DB path are covered). The paid path, `POST /api/v1/spawn/paid`
+(SDK `spawnAgentPaid`), now has integration tests against the in-process
+Postgres, including concurrent first requests
+(`tests/integration/paid-spawn*.test.ts`, `paid-rejection.test.ts`).
 
 ## 10. Broken or misleading docs
 
@@ -170,12 +175,13 @@ once; receipts redacted on render. No cross-org leakage path found.
 
 `@swarms/sdk` builds independently (emits JS + d.ts), typed client, Zod
 response validation, typed errors, never logs the API key (transport-safety
-test), idempotency + budget helpers, x402 signer adapter, examples compile.
+test), idempotency + budget helpers, `spawnAgentPaid` with a caller-supplied
+x402 `PaymentSigner` (no wallet logic in the SDK), examples compile.
 Matches real routes (verified against `openapi.json` + route files).
 
 ## 17. Recommended fix order
 
-1. **Rate limiting** on `execute`/`execute-paid`/`swarms/run` (H-1).
+1. **Rate limiting** on spawn, paid spawn (`spawn/paid`) and swarms (H-1).
 2. **Multi-worker SKIP LOCKED claiming** + **stuck-job reaper** (H-2, H-3).
 3. **Real x402 adapter** + payment monitoring; keep mainnet gated until tested (C-2).
 4. **Durable queue** adapter + **automated backups/rollback** (M-2).
@@ -272,7 +278,7 @@ Can safely expose public skill marketplace: yes with the container sandbox +
   creator review (review workflow is the remaining product gap)
 
 Top 10 fixes before beta:
-1. (none are blocking) Add basic rate limiting on execute/execute-paid as defense in depth.
+1. (none are blocking) Add basic rate limiting on spawn and `spawn/paid` as defense in depth (done, H-1).
 2. Document the invited-beta scope + trusted-user assumption in onboarding.
 3. Verify db:migrate + db:seed against a live Postgres in CI.
 4. Add API route handler tests (401/403/400) against a test DB.
@@ -293,7 +299,7 @@ REMAINING:
 3. Point the metrics/log sink at a real OTEL/StatsD/log backend. (config)
 4. (optional) External durable broker behind the JobQueue port — Postgres claim
    already provides durability.
-5. Add explicit HTTP route-handler tests (401/403/400) + executePaid/swarm
-   integration paths.
+5. Add explicit HTTP route-handler tests (401/403/400) + a swarm integration
+   path (the paid spawn path is covered).
 6. Real sandbox + connector broker (also required for marketplace). (infra)
 ```

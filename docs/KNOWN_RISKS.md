@@ -39,8 +39,10 @@ status + evidence.
 
 ### KR-3 — Rate limiting — RESOLVED (memory + distributed)
 - **Status**: token-bucket (in-process) AND a Postgres shared-store adapter
-  (`RATE_LIMIT_BACKEND=postgres`) wired into `execute`, `execute-paid`,
-  `swarms/run`, `connectors/call`. Multi-instance limits hold via
+  (`RATE_LIMIT_BACKEND=postgres`) wired into spawn and the job routes
+  (`execute`), the paid spawn `POST /api/v1/spawn/paid` (`executePaid`), swarms
+  and simulations (`swarmRun`), and `connectors/call` (`connectorCall`).
+  Multi-instance limits hold via
   `rate_limit_counters`. Evidence: `src/server/ratelimit/*`, `tokenBucket.test.ts`,
   `tests/integration/ratelimit-pg.test.ts`.
 
