@@ -21,6 +21,15 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
     --radius: 0.75rem;
+
+    /* Brand stops (the violet and blue of the logo and marketing site), as whole
+       colours, for the post-sign-in preloader's sweep. */
+    --brand-1: theme("colors.violet.600");
+    --brand-2: theme("colors.blue.500");
+    --brand-3: theme("colors.violet.400");
+    --pl-bg: hsl(var(--background));
+    --pl-fg: hsl(var(--foreground));
+    --pl-muted: hsl(var(--muted-foreground));
   }
 
   /* Neutral charcoal dark palette (low saturation — reads grey, not blue). */

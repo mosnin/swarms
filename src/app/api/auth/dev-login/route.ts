@@ -18,6 +18,7 @@ import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { Errors } from "@/lib/errors";
+import { preloaderSetCookieHeader } from "@/components/preloader/flag";
 import { sessionSetCookie } from "@/modules/identity/session-cookie";
 
 export const runtime = "nodejs";
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest): Promise<Response> {
 
     const response = ok({ userId: user.id, email: user.email });
     response.headers.append("Set-Cookie", sessionSetCookie(user.id, Date.now()));
+    response.headers.append("Set-Cookie", preloaderSetCookieHeader(false));
     return response;
   });
 }
