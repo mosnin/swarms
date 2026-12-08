@@ -1,19 +1,19 @@
 /**
- * Swarms skill registry — machine-readable catalog of everything an agent can
+ * Swarms skill registry: machine-readable catalog of everything an agent can
  * do with the platform.  Each entry is self-contained: description, JSON-Schema
  * for inputs and outputs, ready-to-run curl example, and an OpenAI-compatible
  * function-calling tool definition agents can inject directly into their tool
  * list.
  *
  * Versioning rules
- *  patch — doc/example fixes only, no schema change
- *  minor — new optional fields added (backwards-compatible)
- *  major — breaking schema change (field removed or type narrowed)
+ *  patch: doc/example fixes only, no schema change
+ *  minor: new optional fields added (backwards-compatible)
+ *  major: breaking schema change (field removed or type narrowed)
  *
  * Increment CATALOG_VERSION whenever any skill version bumps.
  */
 
-export const CATALOG_VERSION = "1.11.0";
+export const CATALOG_VERSION = "1.11.1";
 
 export interface JsonSchema {
   type?: string;
@@ -143,14 +143,14 @@ const JOB_OUTPUT_SCHEMA: JsonSchema = {
 
 const SPAWN_SWARM: SkillDefinition = {
   id: "spawn-swarm",
-  version: "1.2.0",
+  version: "1.2.1",
   name: "Spawn a swarm (workforce of agents)",
   description:
     "Fan out a list of tasks to N parallel (or sequential) worker agents that all share the same resources and budget. " +
     "Use this when a goal decomposes into independent subtasks that can run concurrently, or when you need a pipeline " +
     "where each step builds on the previous one (set sequential=true). " +
     "Optionally provide aggregatorTask to run a final synthesis agent over all worker outputs (Mixture-of-Agents). " +
-    "The call is synchronous — it resolves once all workers (and the optional aggregator) have finished. " +
+    "The call is synchronous: it resolves once all workers (and the optional aggregator) have finished. " +
     "Returns workerCount, per-worker status, and aggregated cost. " +
     "Budget is split evenly; if the budget is too low to give every worker at least 1 GPU-second the call is rejected.",
   endpoint: "/api/v1/swarms",
@@ -203,7 +203,7 @@ const SPAWN_SWARM: SkillDefinition = {
         type: "string",
         description:
           "Optional. Re-submitting with the same key returns the original result without re-running. " +
-          "When omitted, a stable key is derived from your organization ID and the request payload — " +
+          "When omitted, a stable key is derived from your organization ID and the request payload, so " +
           "identical requests are automatically deduplicated. Supply an explicit key to run the same " +
           "logical request more than once.",
       },
@@ -445,10 +445,10 @@ const GET_JOB: SkillDefinition = {
 
 const GET_JOB_LOGS: SkillDefinition = {
   id: "get-job-logs",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "Get job execution logs",
   description:
-    "Retrieve the structured execution log for a job — runner type, step traces, and any error details. " +
+    "Retrieve the structured execution log for a job: runner type, step traces, and any error details. " +
     "Useful for debugging a failed or partial job before deciding whether to retry.",
   endpoint: "/api/v1/jobs/:jobId/logs",
   method: "GET",
@@ -861,14 +861,14 @@ const SIMULATION_INPUT_SCHEMA: JsonSchema = {
 
 const SIMULATE: SkillDefinition = {
   id: "simulate",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "Run a simulation (CrewAI crew of personas)",
   description:
     "Spin up a crew of persona agents in ONE sandbox and run them in parallel (independent tasks) or " +
     "collaborative (personas interact over rounds against an optional MCP product or dataset) mode. " +
     "Use this to stress-test positioning against ICP personas, run a research panel, or simulate customer " +
     "decisions over data. Start from a frameworkId (see simulation-frameworks) or supply your own personas. " +
-    "Cost is one charge: a base fee per agent + metered GPU. The call is async — it returns status 'queued'; " +
+    "Cost is one charge: a base fee per agent + metered GPU. The call is async: it returns status 'queued'; " +
     "poll get-simulation or stream-simulation for results. Preview cost first with estimate-simulation. " +
     "Abort with POST /api/v1/simulations/:id/cancel (releases the reservation); a signed webhook " +
     "(simulation.succeeded/failed) fires on terminal state when callbackUrl is set.",
@@ -1090,10 +1090,10 @@ const STREAM_SIMULATION: SkillDefinition = {
 
 const SIMULATION_FRAMEWORKS: SkillDefinition = {
   id: "simulation-frameworks",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "List simulation frameworks",
   description:
-    "The standardized simulation framework catalog — reusable persona packs + scenarios (icp-panel, " +
+    "The standardized simulation framework catalog: reusable persona packs + scenarios (icp-panel, " +
     "research-panel, usability-study, data-simulation). Pick a frameworkId and let its defaults fill in " +
     "personas, scenario, and mode; override any field in simulate. No auth required.",
   endpoint: "/api/v1/simulations/frameworks",
@@ -1142,7 +1142,7 @@ const SIMULATION_FRAMEWORKS: SkillDefinition = {
 
 const CREATE_SCHEDULE: SkillDefinition = {
   id: "create-schedule",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "Create a recurring schedule",
   description:
     "Run an agent job, swarm, or simulation on a cron schedule (UTC). Provide the same request body you " +
@@ -1166,7 +1166,7 @@ const CREATE_SCHEDULE: SkillDefinition = {
       timezone: { type: "string", description: "Display timezone label (scheduling is UTC). Default UTC." },
       request: {
         type: "object",
-        description: "The request body to enqueue — identical to the target endpoint's body (minus idempotencyKey).",
+        description: "The request body to enqueue, identical to the target endpoint's body (minus idempotencyKey).",
       },
     },
   },
@@ -1280,10 +1280,10 @@ const LIST_SCHEDULES: SkillDefinition = {
 
 const LIST_ARTIFACTS: SkillDefinition = {
   id: "list-artifacts",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "List and download run artifacts",
   description:
-    "Runs produce artifacts — reports, CSVs, transcripts, images. GET /api/v1/artifacts lists them (filter " +
+    "Runs produce artifacts: reports, CSVs, transcripts, images. GET /api/v1/artifacts lists them (filter " +
     "by ?jobId), GET /api/v1/artifacts/:id returns metadata, and GET /api/v1/artifacts/:id/download returns " +
     "the file (a short-lived signed URL in production, or the bytes directly). Upload your own with " +
     "POST /api/v1/artifacts (base64 body). Artifacts are content-hashed and expire per your retention policy.",
@@ -1499,13 +1499,13 @@ const GET_USAGE: SkillDefinition = {
 
 const LIST_APPROVALS: SkillDefinition = {
   id: "list-approvals",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "List pending approvals, approve, or reject",
   description:
     "When a governance policy requires approval, the spend (agent job, swarm, or simulation) is held in " +
     "`awaiting_approval` and not run. GET /api/v1/approvals lists what's pending with its estimated cost. " +
     "A human approves with POST /api/v1/approvals/:jobId/approve (enqueues it) or rejects with " +
-    "POST /api/v1/approvals/:jobId/reject (cancels it, optional reason). Approval is a human action — an " +
+    "POST /api/v1/approvals/:jobId/reject (cancels it, optional reason). Approval is a human action. An " +
     "API-key/agent principal cannot approve its own gated spend.",
   endpoint: "/api/v1/approvals",
   method: "GET",
@@ -1562,10 +1562,10 @@ const LIST_APPROVALS: SkillDefinition = {
 
 const EVALUATE: SkillDefinition = {
   id: "evaluate",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "Evaluate content or a run against a rubric",
   description:
-    "Score inline text — or the output of a prior job / swarm / simulation — against a rubric of weighted " +
+    "Score inline text, or the output of a prior job / swarm / simulation, against a rubric of weighted " +
     "criteria using an LLM judge. Returns per-criterion scores, a weighted overall (0-100), and pass/fail " +
     "against an optional threshold. Priced as one metered judge call. Async: returns queued; poll " +
     "get-evaluation for the result. Use it to gate quality (e.g. only ship a brief that scores ≥ 80). " +
@@ -1700,10 +1700,10 @@ const GET_EVALUATION: SkillDefinition = {
 
 const REPLAY_RUN: SkillDefinition = {
   id: "replay-run",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "Replay a run with overrides (A/B experimentation)",
   description:
-    "Re-run any past run as a NEW run, optionally tweaking fields — compare a different model, budget, task, " +
+    "Re-run any past run as a NEW run, optionally tweaking fields to compare a different model, budget, task, " +
     "or objective against the original. Endpoints: POST /api/v1/jobs/:jobId/replay (override task/model/" +
     "budgetMinor), POST /api/v1/swarms/:swarmRunId/replay (override objective/model/budgetMinor), " +
     "POST /api/v1/simulations/:simulationRunId/replay (override objective/model/budgetMinor/maxRounds). " +
@@ -1808,7 +1808,7 @@ export const SKILL_CATALOG: SkillCatalog = {
   ],
 };
 
-/** Compact manifest — agents check this to know whether to re-download the full catalog. */
+/** Compact manifest: agents check this to know whether to re-download the full catalog. */
 export interface SkillManifest {
   catalogVersion: string;
   skills: Array<{ id: string; version: string; name: string; endpoint: string; method: string }>;
