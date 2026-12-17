@@ -90,4 +90,34 @@ describe("integration: webhook delivery", () => {
     expect(row.status).toBe("pending"); // still retrying
     expect(row.lastError).toContain("500");
   });
+
+  it("does not follow a redirect from a checked URL to a private address", async () => {
+    const { organizationId, userId } = await seedOrg(db, "org-wh3");
+    const res = await enqueueAgentJob(db, {
+      organizationId,
+      userId,
+      idempotencyKey: "wh-key-0003",
+      callbackUrl: "https://hook.test/redirects",
+    });
+    await processJobInDb(res.jobId, db);
+
+    // Behaves like fetch: follows a 302 unless the caller says otherwise.
+    const metadataHits: string[] = [];
+    const redirecting = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      if (String(url) === "https://hook.test/redirects") {
+        if (init?.redirect === "error") throw new TypeError("fetch failed: unexpected redirect");
+        if (init?.redirect === "manual") return new Response(null, { status: 302, headers: { location: "http://169.254.169.254/latest" } });
+        metadataHits.push("http://169.254.169.254/latest");
+        return new Response("instance credentials", { status: 200 });
+      }
+      return new Response("ok", { status: 200 });
+    });
+    await deliverPendingWebhooks(db, redirecting as unknown as typeof fetch);
+
+    expect(metadataHits).toEqual([]);
+    const row = (
+      await db.select().from(schema.webhookDeliveries).where(eq(schema.webhookDeliveries.jobId, res.jobId))
+    )[0]!;
+    expect(row.status).not.toBe("delivered");
+  });
 });

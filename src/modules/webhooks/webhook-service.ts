@@ -170,6 +170,8 @@ export async function deliverPendingWebhooks(
         },
         body,
         signal: controller.signal,
+        // The URL was checked above; a redirect would send the request to one that was not.
+        redirect: "error",
       }).finally(() => clearTimeout(timer));
 
       if (res.ok) {

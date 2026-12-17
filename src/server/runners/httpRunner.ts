@@ -71,6 +71,8 @@ export class HttpRunner implements Runner {
           headers: { "content-type": "application/json", ...headers },
           body,
           signal: controller.signal,
+          // The URL was checked above; a redirect would send the call to one that was not.
+          redirect: "error",
         });
 
         if (res.ok) {
