@@ -77,14 +77,22 @@ export class DockerSandboxProvider implements SandboxProvider {
   }
 
   async createSandbox(spec: SandboxSpec): Promise<SandboxHandle> {
+    // A container network cannot be limited to a list of hosts without a
+    // per-job egress proxy, which this provider does not have. Opening the
+    // bridge for an allowlist would grant the whole network, so refuse it.
+    if (spec.limits.egressAllowlist.length > 0) {
+      throw Errors.policyDenied("This sandbox runs with no network and cannot enforce an egress allowlist.", {
+        egressAllowlist: spec.limits.egressAllowlist,
+      });
+    }
     const name = `swarm_${spec.jobId}`;
     const args = [
       "run",
       "-d",
       "--name",
       name,
-      // Isolation: no network by default; per-job egress would be added here.
-      spec.limits.egressAllowlist.length === 0 ? "--network=none" : "--network=bridge",
+      // Isolation: no network. Per-job egress needs a proxy this provider lacks.
+      "--network=none",
       "--read-only",
       `--tmpfs=${this.workdir}:rw,size=64m,exec`,
       `--memory=${spec.limits.memoryMb}m`,

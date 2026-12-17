@@ -34,6 +34,15 @@ describe("DockerSandboxProvider", () => {
     expect(create).toContain("--user=65534:65534");
   });
 
+  it("refuses an egress allowlist it cannot enforce instead of opening the network", async () => {
+    const runner = vi.fn<CommandRunner>(async () => ok("container_id"));
+    const provider = new DockerSandboxProvider({ image: "img", runner });
+    await expect(
+      provider.createSandbox({ ...spec, limits: { ...spec.limits, egressAllowlist: ["api.example.com"] } }),
+    ).rejects.toMatchObject({ code: "POLICY_DENIED" });
+    expect(runner).not.toHaveBeenCalled();
+  });
+
   it("runs a command and truncates output to the limit", async () => {
     const runner: CommandRunner = async (_file, args) => {
       if (args[0] === "run") return ok("name");

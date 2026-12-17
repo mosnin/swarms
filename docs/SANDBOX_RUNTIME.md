@@ -11,7 +11,7 @@
 | Piece | File | Notes |
 |---|---|---|
 | Provider interface | `src/server/sandbox/types.ts` | `createSandbox`, `uploadSkillBundle`, `runCommand`, `readFile`, `writeFile`, `collectArtifacts`, `terminateSandbox` |
-| **Container provider** | `src/server/sandbox/dockerSandboxProvider.ts` | **real isolation**: `--network=none`, `--read-only`, tmpfs workdir, `--memory`/`--cpus`/`--pids-limit`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, non-root user, empty env (no host secrets). `isProductionSafe = true`. Enabled via `SANDBOX_PROVIDER=docker\|podman`. |
+| **Container provider** | `src/server/sandbox/dockerSandboxProvider.ts` | **real isolation**: `--network=none`, `--read-only`, tmpfs workdir, `--memory`/`--cpus`/`--pids-limit`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, non-root user, empty env (no host secrets). A job with an egress allowlist is refused (`POLICY_DENIED`): there is no per-job egress proxy, so the network stays off. `isProductionSafe = true`. Enabled via `SANDBOX_PROVIDER=docker\|podman`. |
 | Dev stub | `src/server/sandbox/localStubSandboxProvider.ts` | `isProductionSafe = false`; `runCommand` throws |
 | Selector | `src/server/sandbox/sandboxProvider.ts` | uses the container provider when configured; else the dev stub (refused in production) |
 
