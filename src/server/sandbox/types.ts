@@ -16,7 +16,11 @@ export interface SandboxLimits {
   timeoutMs: number;
   /** Maximum aggregate output/artifact size in bytes. */
   maxOutputBytes: number;
-  /** Per-job egress policy: explicit allowlist of hosts, default deny-all. */
+  /**
+   * Per-job egress policy: explicit allowlist of hosts, default deny-all. A
+   * provider that cannot enforce a list must refuse a non-empty one; the Docker
+   * provider does, because it runs every job with no network.
+   */
   egressAllowlist: string[];
 }
 

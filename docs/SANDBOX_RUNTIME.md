@@ -11,7 +11,7 @@
 | Piece | File | Notes |
 |---|---|---|
 | Provider interface | `src/server/sandbox/types.ts` | `createSandbox`, `uploadSkillBundle`, `runCommand`, `readFile`, `writeFile`, `collectArtifacts`, `terminateSandbox` |
-| **Container provider** | `src/server/sandbox/dockerSandboxProvider.ts` | **real isolation**: `--network=none`, `--read-only`, tmpfs workdir, `--memory`/`--cpus`/`--pids-limit`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, non-root user, empty env (no host secrets). `isProductionSafe = true`. Enabled via `SANDBOX_PROVIDER=docker\|podman`. |
+| **Container provider** | `src/server/sandbox/dockerSandboxProvider.ts` | **real isolation**: `--network=none`, `--read-only`, tmpfs workdir, `--memory`/`--cpus`/`--pids-limit`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, non-root user, empty env (no host secrets). A job with an egress allowlist is refused (`POLICY_DENIED`): there is no per-job egress proxy, so the network stays off. `isProductionSafe = true`. Enabled via `SANDBOX_PROVIDER=docker\|podman`. |
 | Dev stub | `src/server/sandbox/localStubSandboxProvider.ts` | `isProductionSafe = false`; `runCommand` throws |
 | Selector | `src/server/sandbox/sandboxProvider.ts` | uses the container provider when configured; else the dev stub (refused in production) |
 
@@ -30,7 +30,10 @@ path.
 A provider may set `isProductionSafe = true` only when it enforces ALL of:
 
 1. **Network policy per job** — default deny-all egress; explicit per-job
-   allowlist (`SandboxLimits.egressAllowlist`).
+   allowlist (`SandboxLimits.egressAllowlist`). A provider that cannot enforce
+   the list must refuse a non-empty one rather than open the network. The
+   Docker provider runs every job with `--network=none` and refuses any
+   allowlist with `POLICY_DENIED`, so no job can reach the network today.
 2. **Filesystem isolation** — no access to the host filesystem; ephemeral,
    per-job root.
 3. **CPU limit** — enforced (`cpuMillis`).

@@ -77,7 +77,8 @@ export const defaultMcpTransport: McpTransport = async ({ server, toolName, args
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), MCP_TIMEOUT_MS);
     try {
-      const res = await fetch(server.url, { method: "POST", headers, body, signal: controller.signal });
+      // redirect: "error": the URL was checked above; a redirect would reach one that was not.
+      const res = await fetch(server.url, { method: "POST", headers, body, signal: controller.signal, redirect: "error" });
       if (!res.ok) {
         lastError = `MCP server ${server.name} returned ${res.status}`;
         // Retry only transient (5xx) failures; 4xx is terminal.

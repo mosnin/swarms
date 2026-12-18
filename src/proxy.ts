@@ -1,5 +1,5 @@
 /**
- * Next.js Edge Middleware — request-level security layer.
+ * Next.js Proxy (formerly Middleware) — request-level security layer.
  *
  * Responsibilities:
  *  1. CORS preflight (OPTIONS) for /api/v1/** — so browsers can discover
@@ -28,12 +28,11 @@ function deriveRequestId(request: NextRequest): string {
   const incoming = request.headers.get(REQUEST_ID_HEADER);
   // Accept only safe, bounded strings — reject anything that looks crafted.
   if (incoming && /^[A-Za-z0-9._:\-]{1,128}$/.test(incoming)) return incoming;
-  // Fallback: generate a new ID. We cannot use `randomUUID()` in the Edge
-  // runtime directly, but `crypto.randomUUID()` is available globally there.
+  // Fallback: generate a new ID with the global Web Crypto API.
   return `req_${crypto.randomUUID()}`;
 }
 
-export function middleware(request: NextRequest): NextResponse {
+export function proxy(request: NextRequest): NextResponse {
   const requestId = deriveRequestId(request);
   const isApiV1 = request.nextUrl.pathname.startsWith("/api/v1");
 
