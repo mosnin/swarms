@@ -28,8 +28,7 @@ function deriveRequestId(request: NextRequest): string {
   const incoming = request.headers.get(REQUEST_ID_HEADER);
   // Accept only safe, bounded strings — reject anything that looks crafted.
   if (incoming && /^[A-Za-z0-9._:\-]{1,128}$/.test(incoming)) return incoming;
-  // Fallback: generate a new ID. We cannot use `randomUUID()` in the Edge
-  // runtime directly, but `crypto.randomUUID()` is available globally there.
+  // Fallback: generate a new ID with the global Web Crypto API.
   return `req_${crypto.randomUUID()}`;
 }
 

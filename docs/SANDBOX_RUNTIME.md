@@ -30,7 +30,10 @@ path.
 A provider may set `isProductionSafe = true` only when it enforces ALL of:
 
 1. **Network policy per job** — default deny-all egress; explicit per-job
-   allowlist (`SandboxLimits.egressAllowlist`).
+   allowlist (`SandboxLimits.egressAllowlist`). A provider that cannot enforce
+   the list must refuse a non-empty one rather than open the network. The
+   Docker provider runs every job with `--network=none` and refuses any
+   allowlist with `POLICY_DENIED`, so no job can reach the network today.
 2. **Filesystem isolation** — no access to the host filesystem; ephemeral,
    per-job root.
 3. **CPU limit** — enforced (`cpuMillis`).
